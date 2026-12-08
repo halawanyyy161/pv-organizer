@@ -1,0 +1,3301 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<meta name="description" content="تسجيل وتبليغ التفاعلات الدوائية الضارة - يعمل بدون إنترنت">
+<title>PV organizer</title>
+<style>
+:root{
+  --bg:#0B0F14;
+  --bg2:#0F1620;
+  --card:#141D28;
+  --card2:#19242F;
+  --line:#243342;
+  --line2:#2E4053;
+  --txt:#E9EFF7;
+  --muted:#8FA1B6;
+  --muted2:#6D7F93;
+  --accent:#34D399;
+  --accent-dim:#0E3A2C;
+  --blue:#60A5FA;
+  --sev1:#34D399;
+  --sev2:#F5C451;
+  --sev3:#F97362;
+  --sev4:#E11D48;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,"Noto Naskh Arabic","Tahoma",Arial,sans-serif;
+  font-size:17px;
+  line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom);
+  -webkit-text-size-adjust:100%;
+}
+#app{max-width:600px;margin:0 auto;padding:0 14px 40px}
+
+/* ---------- app bar ---------- */
+.appbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 2px 10px;
+  background:linear-gradient(180deg,var(--bg) 72%,rgba(11,15,20,0));
+  backdrop-filter:blur(6px);
+}
+.appbar h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px;flex:1}
+.appbar .sub{display:block;font-size:12px;color:var(--muted2);font-weight:400;margin-top:2px}
+.iconbtn{
+  min-width:46px;height:46px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);color:var(--txt);
+  font-size:20px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:0 12px;
+}
+.iconbtn:active{background:var(--card2)}
+.langbtn{font-size:13px;font-weight:800;letter-spacing:.5px;padding:0 10px;min-width:44px;color:#9FE8C8}
+
+/* ---------- screens ---------- */
+.screen{display:none;animation:fade .18s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- home ---------- */
+.hero{
+  background:linear-gradient(145deg,#12202B,#0E1620);
+  border:1px solid var(--line);border-radius:20px;
+  padding:20px 18px;margin:6px 0 16px;
+}
+.hero h2{margin:0 0 6px;font-size:22px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.hero .badge{
+  display:inline-block;margin-top:12px;background:var(--accent-dim);color:var(--accent);
+  border:1px solid #1C6B52;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;
+}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;
+  cursor:pointer;text-align:start;color:var(--txt);
+}
+.tile:active{background:var(--card2);transform:scale(.99)}
+.tile .ico{line-height:0;color:var(--accent)}
+.tile .ico svg{width:28px;height:28px;display:block}
+.tile.primary .ico{color:#7DF3C4}
+.btn svg{width:20px;height:20px;flex:none}
+.empty .big{line-height:0;color:#3E5266}
+.empty .big svg{width:40px;height:40px}
+.autotag{font-size:11px;color:#8FD0FF;border:1px solid #24507A;background:#0E2233;border-radius:999px;padding:1px 8px;margin-inline-start:6px;font-weight:600}
+.tile .ttl{font-size:17px;font-weight:700;display:block}
+.tile .dsc{font-size:12.5px;color:var(--muted2);margin-top:3px;display:block}
+.tile.wide{grid-column:1 / -1;min-height:96px}
+.tile.primary{background:linear-gradient(150deg,#0F3B2E,#10241F);border-color:#1E6B52}
+.tile.primary .ttl{color:#B9F6DA}
+.stat-strip{
+  display:flex;gap:10px;margin-top:14px;
+}
+.stat-strip .box{
+  flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;
+}
+.stat-strip .n{font-size:22px;font-weight:800}
+.stat-strip .l{font-size:12px;color:var(--muted2)}
+.foot{text-align:center;color:var(--muted2);font-size:12.5px;margin-top:26px;line-height:1.8}
+.foot .en{font-size:11.5px;color:#5C6C7E;direction:ltr}
+
+/* ---------- generic cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 12px;font-size:16px;color:#CFE0F0;font-weight:700}
+.secttl{font-size:14px;color:var(--muted2);margin:18px 4px 8px;font-weight:600}
+
+/* ---------- form ---------- */
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field > label,.lbl{display:block;font-size:15px;font-weight:600;margin-bottom:7px;color:#D6E3F0}
+.hint{font-size:12.5px;color:var(--muted2);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+input[type=text],input[type=number],input[type=date],textarea,select{
+  width:100%;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--line2);border-radius:12px;
+  padding:14px 13px;font-size:17px;font-family:inherit;
+  min-height:52px;
+}
+input[type=date]{min-height:52px;color-scheme:dark}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(0% + 18px) 24px,calc(0% + 24px) 24px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-left:38px}
+input.bad,textarea.bad,select.bad{border-color:var(--sev3);background:rgba(249,115,98,.06)}
+.err{color:var(--sev3);font-size:12.5px;margin-top:6px;display:none}
+.err.on{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2>.field{min-width:0}
+.row2 input,.row2 select,.row2 textarea{min-width:0;max-width:100%}
+
+/* segmented choices */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  flex:1 1 0;min-width:66px;min-height:50px;border-radius:12px;
+  background:var(--bg2);border:1px solid var(--line2);color:var(--txt);
+  font-size:15.5px;font-family:inherit;font-weight:600;cursor:pointer;padding:8px 6px;
+}
+.seg button.sel{background:var(--accent-dim);border-color:var(--accent);color:#A9F5D4}
+.seg.auto button{flex:1 1 auto;min-width:auto;padding:8px 10px}
+.seg.sev button.sel{background:rgba(255,255,255,.06);border-color:currentColor}
+.seg.sev button[data-v="خفيف"].sel{color:var(--sev1)}
+.seg.sev button[data-v="متوسط"].sel{color:var(--sev2)}
+.seg.sev button[data-v="شديد"].sel{color:var(--sev3)}
+.seg.sev button[data-v="مميت"].sel{color:var(--sev4)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{
+  background:var(--bg2);border:1px solid var(--line2);color:#C6D5E5;
+  border-radius:999px;padding:10px 14px;font-size:14.5px;font-family:inherit;cursor:pointer;min-height:44px;
+}
+.chips button.sel{background:#123043;border-color:var(--blue);color:#BFE0FF}
+
+/* toggle */
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px}
+.toggle .tl{font-size:15.5px;font-weight:600}
+.toggle .ts{font-size:12px;color:var(--muted2)}
+.sw{position:relative;width:58px;height:32px;border-radius:999px;background:#2A3A4A;border:1px solid var(--line2);cursor:pointer;flex:none;transition:.15s}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#8FA1B6;transition:.15s}
+.sw.on{background:#14503C;border-color:var(--accent)}
+.sw.on::after{right:29px;background:var(--accent)}
+
+/* buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:56px;border-radius:14px;border:1px solid var(--line2);
+  background:var(--card2);color:var(--txt);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;
+  padding:12px;
+}
+.btn:active{transform:scale(.995)}
+.btn.primary{background:linear-gradient(150deg,#17A673,#0F7F58);border-color:#1FBF87;color:#fff}
+.btn.danger{background:#2A1114;border-color:#6E2530;color:#FFB4BE}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:48px;font-size:15.5px;width:auto;padding:10px 18px}
+.btnrow{display:flex;gap:10px;margin-top:10px}
+.btnrow .btn{width:auto;flex:1}
+.savebar{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(0deg,var(--bg) 70%,rgba(11,15,20,0))}
+
+/* ---------- list ---------- */
+.searchrow{display:flex;gap:8px;margin-bottom:10px}
+.searchrow input{flex:1}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.filters select.span2{grid-column:1 / -1}
+.countline{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px;font-size:14px;color:var(--muted)}
+.countline b{color:var(--txt);font-size:16px}
+.caserow{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:13px 14px;margin-bottom:10px;cursor:pointer;
+}
+.caserow:active{background:var(--card2)}
+.cr-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cr-drug{font-weight:700;font-size:16.5px}
+.cr-date{font-size:12.5px;color:var(--muted2);flex:none}
+.cr-react{color:var(--muted);font-size:14px;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cr-bot{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.cr-code{color:#5C6C7E;font-size:11.5px;letter-spacing:.2px;margin-inline-start:auto}
+.imp-list{margin:0 0 14px;max-height:44vh;overflow:auto;border-top:1px solid var(--line2)}
+.imp-row{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.imp-row .k{color:var(--muted);flex:1;min-width:0}
+.imp-row .v{font-weight:700;white-space:nowrap;text-align:end}
+.imp-row .v.new{color:#E7B24A}
+.imp-row .v small{font-weight:400;color:var(--muted)}
+.imp-row.miss .k,.imp-row.miss .v{opacity:.5}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:#0F1620}
+.pill.sev1{color:var(--sev1);border-color:#1E6B52;background:#0C2A22}
+.pill.sev2{color:var(--sev2);border-color:#6B5A1E;background:#2A2410}
+.pill.sev3{color:var(--sev3);border-color:#6B3229;background:#2A1512}
+.pill.sev4{color:#FF8FA3;border-color:#6E2530;background:#2A1114}
+.pill.ok{color:var(--accent);border-color:#1E6B52;background:#0C2A22}
+.pill.warn{color:#FFC9A0;border-color:#6B4A1E;background:#2A1E10}
+.empty{text-align:center;color:var(--muted2);padding:40px 20px;font-size:15px}
+.empty .big{margin-bottom:10px}
+.fab{
+  position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:linear-gradient(150deg,#17A673,#0F7F58);color:#fff;border:none;
+  border-radius:999px;padding:14px 26px;font-size:16.5px;font-weight:700;font-family:inherit;
+  box-shadow:0 10px 24px rgba(0,0,0,.45);cursor:pointer;z-index:15;
+}
+
+/* ---------- detail ---------- */
+.kv{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #1B2531;font-size:15.5px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted2);flex:none;min-width:112px;font-size:14px}
+.kv .v{flex:1;word-break:break-word;white-space:pre-wrap}
+.kv .v.empty{color:#4E5D6E;padding:0;text-align:start;font-size:14px}
+
+/* ---------- stats ---------- */
+.bignum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.bignum .b{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.bignum .b .n{font-size:26px;font-weight:800}
+.bignum .b .l{font-size:12.5px;color:var(--muted2);margin-top:2px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bar .bl{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bt{height:9px;border-radius:6px;background:var(--line);flex:none;width:110px;overflow:hidden;display:flex}
+.bar .bt i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.bar .bn{flex:none;min-width:30px;text-align:left;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar.s1 i{background:var(--sev1)}.bar.s2 i{background:var(--sev2)}.bar.s3 i{background:var(--sev3)}.bar.s4 i{background:var(--sev4)}
+.bar.b i{background:var(--blue)}
+.bar.clickable{cursor:pointer}
+.bar.clickable:active{opacity:.65}
+.bar .chev{color:var(--muted2);font-size:13px;flex:none}
+
+/* ---------- modal / toast ---------- */
+.scrim{position:fixed;inset:0;background:rgba(4,7,10,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.scrim.on{display:flex}
+.modal{background:#131C26;border:1px solid var(--line2);border-radius:18px;padding:18px;width:100%;max-width:520px;max-height:86vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:17px}
+.modal p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.modal textarea{min-height:300px;font-size:15px;line-height:1.9;direction:inherit}
+.modal #paste-box{min-height:150px;font-size:15px;line-height:1.7}
+.toast{
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#0F3B2E;border:1px solid #1FBF87;color:#C8FBE4;padding:12px 20px;border-radius:999px;
+  font-size:15px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{background:#0F1620;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.filelist{font-size:13px;color:var(--muted2);margin-top:8px}
+
+/* الأقسام الأربعة في فورم الحالة */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.tabs button{flex:0 0 auto;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:14px}
+.tabs button.sel{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);font-weight:700}
+.dcard{background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 12px}
+.dcard>summary{padding:12px 0;font-weight:700;cursor:pointer;list-style:none}
+.dcard>summary::-webkit-details-marker{display:none}
+.dcard>summary:after{content:'▾';float:left;color:var(--muted)}
+.dcard[open]>summary:after{content:'▴'}
+.dcard .dbody{padding-bottom:6px}
+#f-attach{padding-bottom:96px}
+.savebar{display:flex;gap:8px}
+.savebar .btn{flex:1}
+
+.imp-sec{font-size:12.5px;color:var(--muted);font-weight:700;padding:12px 0 4px;letter-spacing:.2px}
+.imp-sec.warn{color:#E7B24A}
+.imp-sec.bad{color:#F97362}
+.imp-row.bad .k,.imp-row.bad .v{color:#F97362}
+.dsum{border-top:1px solid var(--line);padding-top:4px;margin-top:6px}
+.dsum:first-of-type{border-top:none;margin-top:0}
+.dname{font-weight:700;font-size:14.5px;color:var(--accent);padding:6px 0 2px}
+
+.attlist{margin:8px 0 4px}
+.attrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.attrow:last-child{border-bottom:none}
+.atthumb{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.atname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.atsize{color:var(--muted);font-size:12.5px;flex:none}
+.atx{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:#F97362;font-size:18px;line-height:1}
+.attfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.attbtn{flex:none;margin:0;cursor:pointer}
+.atuse{color:var(--muted2);font-size:12.5px}
+.attview{max-height:52vh;overflow:auto;border-radius:12px;background:var(--bg2);margin-bottom:12px;text-align:center}
+.attview img{max-width:100%;height:auto;border-radius:12px}
+
+.tplbtn{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line2);background:transparent;color:var(--accent);font:inherit;font-size:12.5px}
+.sharebtn{width:100%;margin-top:10px}
+
+/* ---------- Android APK card (browser page only) ---------- */
+.apkcard{
+  display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--txt);text-decoration:none;
+}
+.apkcard:active{background:var(--card2)}
+.apkcard .ico{
+  width:42px;height:42px;flex:0 0 42px;border-radius:12px;
+  background:var(--accent-dim);border:1px solid #1C6B52;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+}
+.apkcard .ico svg{width:22px;height:22px}
+.apkcard .ttl{display:block;font-weight:700;font-size:15.5px}
+.apkcard .dsc{display:block;font-size:12.5px;color:var(--muted2);margin-top:3px;line-height:1.45}
+.apkcard .go{
+  margin-inline-start:auto;flex:0 0 auto;white-space:nowrap;
+  background:linear-gradient(150deg,#17A673,#0F7F58);border:1px solid #1FBF87;color:#fff;
+  font-weight:800;font-size:14px;padding:10px 15px;border-radius:12px;
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PV organizer">
+<link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+<div id="app">
+
+<!-- ===================== HOME ===================== -->
+<section id="scr-home" class="screen on">
+  <div class="appbar">
+    <h1>PV organizer<span class="sub">سجل التفاعلات الدوائية الضارة — ADR</span></h1>
+  </div>
+
+  <div class="hero">
+    <h2>سجل الحالات</h2>
+    <p>كل حاجة تتسجل على جهازك، من غير إنترنت ومن غير سيرفر.</p>
+    <div class="badge">البيانات محفوظة على الجهاز بس</div>
+  </div>
+
+  <div class="tiles">
+    <button class="tile primary wide" data-go="form">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+      <span>
+        <span class="ttl">إضافة حالة</span>
+        <span class="dsc">سجّل تفاعل دوائي جديد</span>
+      </span>
+    </button>
+    <button class="tile" data-go="list">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span>
+        <span class="ttl">الحالات</span>
+        <span class="dsc">كل الحالات المسجلة</span>
+      </span>
+    </button>
+    <button class="tile" data-go="stats">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M10 20V5M16 20v-5M21 20H3"/></svg></span>
+      <span>
+        <span class="ttl">الإحصائيات</span>
+        <span class="dsc">الأكثر تكرارًا والتوزيع</span>
+      </span>
+    </button>
+    <button class="tile wide" data-go="monthly">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+      <span>
+        <span class="ttl">التقرير الشهري</span>
+        <span class="dsc">أرقام نموذج Monthly statistics</span>
+      </span>
+    </button>
+    <button class="tile wide" data-go="export">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg></span>
+      <span>
+        <span class="ttl">تصدير ونسخة احتياطية</span>
+        <span class="dsc">CSV و JSON واستيراد نسخة</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="stat-strip">
+    <div class="box"><div class="n" id="home-total">٠</div><div class="l">إجمالي الحالات</div></div>
+    <div class="box"><div class="n" id="home-pending" style="color:#F5C451">٠</div><div class="l">لسه ما اتبلغتش</div></div>
+    <div class="box"><div class="n" id="home-month">٠</div><div class="l">الشهر ده</div></div>
+  </div>
+
+  <a class="apkcard" href="pv-organizer.apk" download="PV-organizer.apk" type="application/vnd.android.package-archive">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg></span>
+    <span>
+      <span class="ttl">نسخة الأندرويد</span>
+      <span class="dsc">لو معاك أندرويد نزّل التطبيق (APK) — بيشتغل من غير إنترنت</span>
+    </span>
+    <span class="go">تنزيل</span>
+  </a>
+
+  <div class="foot">
+    من إعداد الصيدلي محمود الحلواني
+  </div>
+</section>
+
+<!-- ===================== LIST ===================== -->
+<section id="scr-list" class="screen">
+  <div class="appbar">
+    <button class="iconbtn" data-go="home" aria-label="الرئيسية">⌂</button>
+    <h1>الحالات<span class="sub">الأحدث الأول</span></h1>
+  </div>
+
+  <div class="searchrow">
+    <input id="q" type="text" placeholder="دوّر بالدواء أو اسم/كود الحالة" autocomplete="off">
+  </div>
+  <div class="filters">
+    <select id="flt-year"><option value="">كل السنين</option></select>
+    <select id="flt-month"><option value="">كل الشهور</option></select>
+    <select id="flt-dept" class="span2"><option value="">كل الأقسام</option></select>
+  </div>
+
+  <div class="countline">
+    <span>عدد الحالات: <b id="list-count">٠</b></span>
+    <span id="list-sub"></span>
+  </div>
+
+  <div id="list-rows"></div>
+  <div style="height:80px"></div>
+  <button class="fab" data-go="form">＋ حالة جديدة</button>
+</section>
+
+<!-- ===================== FORM ===================== -->
+<section id="scr-form" class="screen">
+  <div class="appbar">
+    <button class="iconbtn" data-go="list" aria-label="رجوع">→</button>
+    <h1 id="form-title">إضافة حالة<span class="sub" id="form-sub">الأربع أقسام</span></h1>
+  </div>
+
+  <div id="f-first"></div>
+
+  <div class="card" style="padding:13px 16px">
+    <div class="kv" style="border:none;padding:0">
+      <span class="k">رقم الحالة</span>
+      <span class="v" id="f-caseNo">يتولد تلقائيًا عند الحفظ</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="f-tabs">
+    <button type="button" data-tab="pt" class="sel">المريض</button>
+    <button type="button" data-tab="rx">التفاعل</button>
+    <button type="button" data-tab="drugs">الأدوية</button>
+    <button type="button" data-tab="rep">المبلّغ</button>
+  </div>
+
+  <div id="f-body"></div>
+
+  <div id="f-attach"></div>
+
+  <div class="savebar">
+    <button class="btn ghost" id="btn-paste-case">لزق حالة</button>
+    <button class="btn primary" id="btn-save">حفظ الحالة</button>
+  </div>
+</section>
+
+<!-- ===================== DETAIL ===================== -->
+<section id="scr-detail" class="screen">
+  <div class="appbar">
+    <button class="iconbtn" data-go="list" aria-label="رجوع">→</button>
+    <h1 id="detail-title">الحالة<span class="sub" id="detail-sub"></span></h1>
+    <button class="iconbtn" id="btn-del" aria-label="حذف">⚙</button>
+  </div>
+  <div id="detail-body"></div>
+  <div class="btnrow">
+    <button class="btn" id="btn-report">نص التقرير</button>
+    <button class="btn primary" id="btn-edit">تعديل</button>
+  </div>
+  <div style="height:24px"></div>
+</section>
+
+<!-- ===================== STATS ===================== -->
+<section id="scr-stats" class="screen">
+  <div class="appbar">
+    <button class="iconbtn" data-go="home" aria-label="الرئيسية">⌂</button>
+    <h1>الإحصائيات<span class="sub" id="stats-sub"></span></h1>
+  </div>
+  <div id="stats-body"></div>
+</section>
+
+<!-- ===================== EXPORT ===================== -->
+<section id="scr-export" class="screen">
+  <div class="appbar">
+    <button class="iconbtn" data-go="home" aria-label="الرئيسية">⌂</button>
+    <h1>تصدير ونسخة احتياطية<span class="sub">CSV / JSON</span></h1>
+  </div>
+
+  <div class="card">
+    <h3>تصدير</h3>
+    <button class="btn" id="btn-csv" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg> <span>تنزيل CSV (يفتح في إكسل)</span></button>
+    <button class="btn" id="btn-json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg> <span>تنزيل نسخة احتياطية JSON</span></button>
+    <div class="hint">خُد نسخة احتياطية كل فترة — لو مسحت التطبيق أو غيّرت الموبايل، النسخة دي هي اللي ترجّع بياناتك.</div>
+  </div>
+
+  <div class="card">
+    <h3>استيراد نسخة احتياطية</h3>
+    <button class="btn" id="btn-import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> <span>اختيار ملف النسخة (JSON)</span></button>
+    <input type="file" id="file-import" accept=".json,application/json" style="display:none">
+    <div class="hint">الاستيراد بيضيف الحالات اللي مش موجودة، ومش بيمسح اللي عندك.</div>
+    <div class="filelist" id="import-info"></div>
+  </div>
+
+  <div class="card">
+    <h3>إعدادات</h3>
+    <div class="field">
+      <label for="set-hospital">المستشفى الافتراضي</label>
+      <input id="set-hospital" type="text" autocomplete="off" placeholder="اسم المستشفى اللي بتشتغل فيه">
+      <div class="hint">بيتعبى في كل حالة جديدة — وتقدر تغيّره لكل حالة لوحدها.</div>
+    </div>
+    <div class="field">
+      <label for="set-focal-name">اسم نقطة الاتصال</label>
+      <input id="set-focal-name" type="text" autocomplete="off" placeholder="مسؤول الـ PV في المستشفى">
+      <div class="hint">بيتعبى في كل حالة جديدة — وتقدر تغيّره لكل حالة لوحدها.</div>
+    </div>
+    <div class="field">
+      <label for="set-focal-phone">تليفون نقطة الاتصال</label>
+      <input id="set-focal-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx">
+      <div class="hint">اختياري — بيتعبى في الحالات الجديدة.</div>
+    </div>
+    <div class="field">
+      <label for="set-focal-email">إيميل نقطة الاتصال</label>
+      <input id="set-focal-email" type="text" inputmode="email" autocomplete="off" placeholder="name@example.com">
+      <div class="hint">اختياري — بيتعبى في الحالات الجديدة.</div>
+    </div>
+    <div class="field">
+      <div class="toggle">
+        <div>
+          <div class="tl">أرقام عربية (٠١٢٣)</div>
+          <div class="ts">اقفلها لو عايز الأرقام 0123</div>
+        </div>
+        <div class="sw on" id="sw-digits" role="switch" aria-checked="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>عن التطبيق</h3>
+    <div class="note">
+      كل البيانات محفوظة على الجهاز نفسه (ذاكرة المتصفح). مفيش إنترنت، مفيش سيرفر، ومفيش أي بيانات بتتبعت لأي مكان.
+    </div>
+    <div class="foot" style="margin-top:16px">
+      من إعداد الصيدلي محمود الحلواني
+    </div>
+  </div>
+  <div style="height:20px"></div>
+</section>
+
+<!-- ===================== MONTHLY REPORT ===================== -->
+<section id="scr-monthly" class="screen">
+  <div class="appbar">
+    <button class="iconbtn" data-go="home" aria-label="الرئيسية">⌂</button>
+    <h1>التقرير الشهري<span class="sub">نفس أسئلة النموذج بالترتيب</span></h1>
+  </div>
+
+  <div class="note" style="margin-bottom:12px">
+    ده نفس نموذج «Monthly statistics» بنفس الأسئلة والترتيب. الأرقام بتتحفظ على الجهاز، وتنقلها في النموذج بزرار «نسخ بيانات النموذج». الخانة الفاضية بتتحسب صفر.
+  </div>
+
+  <div class="card" id="m-head"></div>
+  <div class="card" id="m-fields"></div>
+
+  <div class="btnrow">
+    <button class="btn primary" id="m-save">حفظ التقرير</button>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="m-copy">نسخ بيانات النموذج</button>
+    <button class="btn ghost" id="m-new">تقرير جديد</button>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn" id="m-paste">لزق الأرقام</button>
+  </div>
+
+  <input type="file" id="m-file" accept=".csv,text/csv,text/plain" style="display:none">
+
+  <div class="card" style="margin-top:14px">
+    <h3>التقارير المحفوظة</h3>
+    <div id="m-list"></div>
+  </div>
+  <div style="height:20px"></div>
+</section>
+
+<!-- ===================== MODALS ===================== -->
+<div class="scrim" id="scrim-report">
+  <div class="modal">
+    <h3>نص التقرير</h3>
+    <p>جاهز للنسخ في تقرير الوردية.</p>
+    <textarea id="report-text" readonly></textarea>
+    <div class="btnrow">
+      <button class="btn" id="btn-copy">نسخ النص</button>
+      <button class="btn ghost" data-close="scrim-report">قفل</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-confirm">
+  <div class="modal">
+    <h3 id="cf-title">متأكد؟</h3>
+    <p id="cf-msg"></p>
+    <div class="btnrow">
+      <button class="btn danger" id="cf-yes">أيوه</button>
+      <button class="btn ghost" data-close="scrim-confirm">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-paste">
+  <div class="modal">
+    <h3>لزق الأرقام</h3>
+    <p>الصق اللي نسخته من الفورم، سطر ورا سطر.</p>
+    <textarea id="paste-box"></textarea>
+    <div class="hint">الصق الأرقام سطر ورا سطر بنفس ترتيب الفورم.</div>
+    <div class="err" id="paste-err"></div>
+    <div class="btnrow">
+      <button class="btn primary" id="paste-go">تطبيق</button>
+      <button class="btn ghost" data-close="scrim-paste">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-import">
+  <div class="modal">
+    <h3>استيراد من الفورم</h3>
+    <p id="imp-meta"></p>
+    <div class="imp-list" id="imp-list"></div>
+    <div class="btnrow">
+      <button class="btn primary" id="imp-apply">تطبيق</button>
+      <button class="btn ghost" data-close="scrim-import">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-pcase">
+  <div class="modal">
+    <h3>لزق حالة</h3>
+    <p>الصق بلوك فيه سطر لكل خانة بالشكل «اسم الخانة: القيمة».</p>
+    <textarea id="pcase-box" placeholder="الاسم التجاري: باراسيتامول
+الجرعة والمدة والفاصل: قرص كل ٨ ساعات لمدة ٥ أيام"></textarea>
+    <div class="hint">سطر لكل خانة. سيب سطر فاضي بين كل دواء والتاني. أي سطر مش مفهوم هيظهرلك قبل التطبيق.</div>
+    <div class="err" id="pcase-err"></div>
+    <div class="imp-list" id="pcase-preview"></div>
+    <div class="btnrow">
+      <button class="btn" id="pcase-check">معاينة</button>
+      <button class="btn primary" id="pcase-go">تطبيق</button>
+      <button class="btn ghost" data-close="scrim-pcase">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-att">
+  <div class="modal">
+    <h3 id="att-view-name">المرفق</h3>
+    <div class="attview"><img id="att-view-img" alt=""></div>
+    <div class="btnrow">
+      <button class="btn primary" id="att-view-dl">تنزيل الملف</button>
+      <button class="btn ghost" data-close="scrim-att">قفل</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+<script>
+/* =====================================================================
+   تبليغ التفاعلات الدوائية — ADR log
+   كل البيانات محلية على الجهاز (localStorage). مفيش أي اتصال بالنت.
+
+   إزاي تضيف حقل جديد بعدين:
+   1) ضيف input في الفورم في scr-form بـ data-f="key" (أو .seg بـ data-seg="key").
+   2) ضيف سطر في SCHEMA تحت: {k:'key', label:'اسم الحقل', type:'text|date|bool'}.
+   3) خلاص — الحفظ والتفاصيل والتصدير ونص التقرير كلهم بيقروا من SCHEMA.
+   ===================================================================== */
+(function () {
+'use strict';
+
+/* ------------------------------ ثوابت ------------------------------ */
+var DB_KEY   = 'adr.db.v1';
+var CFG_KEY  = 'adr.cfg.v1';
+var DRAFT_KEY= 'adr.draft.v1';
+
+var QUICK = ['طفح','أنيميا','ارتفاع إنزيمات الكبد','AKI','فرط حساسية','تفاعل في مكان الحقن','هبوط ضغط','اضطراب معوي'];
+var DEPTS = ['باطنة','جراحة','أطفال','عناية مركزة','نساء وتوليد','عظام','صيدلية','أخرى'];
+var SEVS  = ['خفيف','متوسط','شديد','مميت'];
+var SVG = {clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M10 20V5M16 20v-5M21 20H3"/></svg>'};
+var MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+/* ===== اختيارات الفورم الرسمي (زي ما هي بالحرف) ===== */
+var QUAL         = ['طبيب','صيدلي','تمريض','طبيب أسنان','أخرى','صيدلي إكلينيكي'];
+var SEXC         = ['ذكر','أنثى'];
+var PATIENT_IS   = ['حامل','مرضع','لا ينطبق'];
+var AGEGROUPS    = ['جنين','حديث الولادة','رضيع','طفل','مراهق','بالغ','مسن'];
+var OUTCOMES     = ['شُفي','في طريق الشفاء','شُفي مع أعراض متبقية','لم يُشفَ','وفاة','غير معروف'];
+var SERIOUSC     = ['جدي','غير جدي'];
+var DEGREES      = ['الوفاة','إعاقة أو عجز','مهدد للحياة','تشوه خلقي','استطالة الإقامة بالمستشفى','حالة طبية مهمة أخرى','لا ينطبق'];
+var DRUG_ROLES   = ['مشتبه فيه','مصاحب','متفاعل','لم يُعطَ'];
+var DOSAGE_FORMS = ['كبسولات','كريم','بخاخ','حقنة شرجية','حبيبات','حقن','لوشن','أقراص استحلاب','مرهم','محلول','شراب','أقراص','أخرى'];
+var ROUTES       = ['فوق الجافية','داخل البطن','داخل الشريان','داخل المفصل','داخل الأدمة','محلول وريدي بالتقطير','وريدي','أنفي','فموي','شرجي','تحت الجلد','تحت اللسان','موضعي','عبر الجلد','مهبلي','أخرى'];
+var VALIDITY     = ['صالح','غير صالح'];
+var HOSP_OPTS    = function(){ return (typeof HOSPITALS !== 'undefined') ? HOSPITALS : []; };
+
+var TABS = [
+  {id:'pt',    label:'المريض'},
+  {id:'rx',    label:'التفاعل'},
+  {id:'drugs', label:'الأدوية'},
+  {id:'rep',   label:'المبلّغ'}
+];
+
+var DRUG_FIELDS = [
+  {k:'trade',      label:'الاسم التجاري',         type:'text',   hint:'اسم الدواء زي ما هو على العلبة.'},
+  {k:'active',     label:'المادة الفعالة',        type:'text',   hint:'المادة الفعالة وجرعتها لو مكتوبة.'},
+  {k:'role',       label:'دور الدواء',            type:'seg',    opts:DRUG_ROLES, hint:'مشتبه فيه = اللي شاكك فيه. مصاحب = دواء تاني كان بياخده.'},
+  {k:'mah',        label:'الشركة المصنعة (MAH)',  type:'text',   hint:'اسم الشركة اللي على العلبة.'},
+  {k:'strength',   label:'التركيز',               type:'text',   hint:'مثال: ٥٠٠ مجم.'},
+  {k:'indication', label:'الاستطباب',             type:'text',   hint:'الدواء متوصف ليه؟'},
+  {k:'dose',       label:'الجرعة والمدة والفاصل', type:'text',   hint:'مثال: قرص كل ٨ ساعات لمدة ٥ أيام.'},
+  {k:'form',       label:'الشكل الدوائي',         type:'select', opts:DOSAGE_FORMS, hint:'اقراها من العلبة.'},
+  {k:'route',      label:'طريق الإعطاء',          type:'select', opts:ROUTES, hint:'الدواء اتاخد إزاي.'},
+  {k:'batch',      label:'رقم التشغيلة',          type:'text',   hint:'الرقم الصغير المطبوع على العلبة (اختياري).'},
+  {k:'start',      label:'بداية الإعطاء',         type:'date',   hint:'أول يوم بدأ ياخده.'},
+  {k:'end',        label:'نهاية الإعطاء',         type:'date',   hint:'آخر يوم، أو سيبها فاضية لو لسه بياخده.'}
+];
+
+/* الحقول: مصدر واحد للفورم + التفاصيل + التقرير + CSV */
+var FIELDS = [
+  {k:'initials',  sec:'pt', label:'أحرف اسم المريض',      type:'text',   hint:'أول حرف من اسمه الأول والأخير، زي م.ح — من غير الاسم كامل.'},
+  {k:'sex',       sec:'pt', label:'النوع',                 type:'seg',    opts:SEXC, hint:'ذكر ولا أنثى.'},
+  {k:'patientIs', sec:'pt', label:'المريض',                type:'seg',    opts:PATIENT_IS, hint:'حامل ولا مرضع ولا مش ينطبق — للستات بس.'},
+  {k:'lmp',       sec:'pt', label:'تاريخ آخر دورة شهرية',  type:'date',   hint:'لو حامل أو في سن الإنجاب.'},
+  {k:'ageText',   sec:'pt', label:'السن',                  type:'text',   hint:'اكتبها زي ما هي: ٨ شهور، ٢٥ سنة، ٦٧.'},
+  {k:'weight',    sec:'pt', label:'الوزن (كجم)',           type:'text',   mode:'decimal', hint:'الوزن بالكيلو، مثال ٧٠.'},
+  {k:'height',    sec:'pt', label:'الطول (سم)',            type:'text',   mode:'decimal', hint:'الطول بالسنتيمتر، مثال ١٧٠.'},
+  {k:'ageGroup',  sec:'pt', label:'الفئة العمرية',         type:'select', opts:AGEGROUPS, hint:'اختار أقرب فئة لسنه.'},
+  {k:'history',   sec:'pt', label:'التاريخ المرضي',        type:'textarea', hint:'أمراضه القديمة، مثال: ضغط وسكري من ٢٠١٩.'},
+
+  {k:'reactionEvent', sec:'rx', label:'التفاعل (ADR)',      type:'textarea', chips:true, hint:'سطر قصير عن اللي حصل، أو دوس على اللي تحته.'},
+  {k:'narrative',     sec:'rx', label:'وصف التفاعل',        type:'textarea',
+   hint:'احكي اللي حصل: ظهر إيه، بعد قد إيه من الدواء، وعملتوا إيه.',
+   tpl:'المريض ظهرت عليه [الأعراض] بعد [مدة] من [الدواء]، فوقفناه و[الإجراء]، واتحسن بعد [مدة].'},
+  {k:'onset',         sec:'rx', label:'تاريخ بداية التفاعل', type:'date',   hint:'يوم ما ظهرت الأعراض.'},
+  {k:'ended',         sec:'rx', label:'تاريخ انتهاء التفاعل',type:'date',   hint:'يوم ما خفت، أو سيبها فاضية لو لسه مستمر.'},
+  {k:'outcome',       sec:'rx', label:'نتيجة التفاعل',      type:'select', opts:OUTCOMES, hint:'المريض بقى إيه في الآخر.'},
+  {k:'serious',       sec:'rx', label:'التفاعل (جدي / غير جدي)', type:'seg', opts:SERIOUSC, hint:'جدي ولا غير جدي — ده اللي بيتحسب في التقرير الشهري.'},
+  {k:'degree',        sec:'rx', label:'درجة الجدية',        type:'select', opts:DEGREES, hint:'لو جدي: إيه اللي خلاه جدي؟'},
+  {k:'tests',         sec:'rx', label:'التحاليل والإجراءات', type:'textarea', hint:'أي تحاليل أو أشعة اتعملت، وطلعت إيه.'},
+  {k:'caseNarrative', sec:'rx', label:'سرد الحالة',          type:'textarea',
+   hint:'قصة الحالة كاملة في سطرين، بالطريقة اللي بتحكيها.',
+   tpl:'مريض [التشخيص] جاله [التفاعل] من [الدواء] وخد [العلاج] واتحسن، ووقفنا [الدواء] وخد بداله [البديل].'},
+
+  {k:'hospital',      sec:'rep', label:'المستشفى - المنطقة', type:'select', opts:HOSP_OPTS, hint:'نفس اللي في الإعدادات، وتقدر تغيّره للحالة دي.'},
+  {k:'notifiedDate',  sec:'rep', label:'تاريخ إبلاغ نقطة الاتصال', type:'date', hint:'يوم ما عرفت بالحالة وبلّغت نقطة الاتصال.'},
+  {k:'repName',       sec:'rep', label:'اسم المُبلِّغ',      type:'text',   hint:'اللي بلّغك، مثال: د. سامي.'},
+  {k:'repQual',       sec:'rep', label:'صفة المُبلِّغ',      type:'seg',    opts:QUAL, hint:'وظيفته إيه.'},
+  {k:'repDept',       sec:'rep', label:'قسم المُبلِّغ',      type:'text',   hint:'القسم اللي هو فيه، مثال: PICU.'},
+  {k:'repPhone',      sec:'rep', label:'تليفون المُبلِّغ',   type:'text',   mode:'tel', hint:'تليفونه لو معاك (اختياري).'},
+  {k:'repEmail',      sec:'rep', label:'إيميل المُبلِّغ',    type:'text',   mode:'email', hint:'إيميله لو معاك (اختياري).'},
+  {k:'focalName',     sec:'rep', label:'اسم نقطة الاتصال',   type:'text',   hint:'مسؤول الـ PV في المستشفى — بيتعبى من الإعدادات.'},
+  {k:'focalPhone',    sec:'rep', label:'تليفون نقطة الاتصال',type:'text',   mode:'tel', hint:'تليفونه — بيتعبى من الإعدادات.'},
+  {k:'focalEmail',    sec:'rep', label:'إيميل نقطة الاتصال', type:'text',   mode:'email', hint:'إيميله — بيتعبى من الإعدادات.'},
+  {k:'reporterComment', sec:'rep', label:'تعليق المُبلِّغ على الحالة', type:'textarea', hint:'أي كلام قاله المُبلِّغ عن الحالة.'},
+  {k:'validity',      sec:'rep', label:'صلاحية التقرير',     type:'seg',    opts:VALIDITY, hint:'صالح ولا غير صالح — ده اللي بيقسّم التقارير في الشهري.'},
+  {k:'reported',      sec:'rep', label:'تم الإبلاغ؟',        type:'bool',   hint:'اقفلها لو لسه محتاج تبلّغ.'},
+  {k:'submittedDate', sec:'rep', label:'تاريخ إرسالي للتقارير', type:'date', hint:'يوم ما بعت التقرير للمستشفى أو الشركة.'},
+  {k:'notes',         sec:'rep', label:'ملاحظاتي',           type:'textarea',
+   hint:'أي حاجة عايز تفتكرها إنت، مش بتتبعت.',
+   tpl:'ناقص بيانات: [ ]. تاريخ [ ] شكله افتراضي، راجعه.'}
+];
+
+/* ترجمات إنجليزي للاختيارات والحقول الجديدة */
+var EN_EXTRA = {
+  'المريض':'Patient','التفاعل':'Reaction','التفاعل (جدي / غير جدي)':'Reaction (serious / non-serious)','الأدوية':'Drugs','المبلّغ':'Reporter','اختر':'Select',
+  'طبيب':'Physician','صيدلي':'Pharmacist','تمريض':'Nurse','طبيب أسنان':'Dentist','أخرى':'Others','صيدلي إكلينيكي':'Clinical Pharmacist',
+  'ذكر':'Male','أنثى':'Female','حامل':'Pregnant','مرضع':'Lactating','لا ينطبق':'N/A',
+  'جنين':'Fetus','حديث الولادة':'Neonate','رضيع':'Infant','طفل':'Child','مراهق':'Adolescent','بالغ':'Adult','مسن':'Elderly',
+  'شُفي':'Recovered/Resolved','في طريق الشفاء':'Recovering/Resolving','شُفي مع أعراض متبقية':'Recovered with sequela','لم يُشفَ':'Not recovered','وفاة':'Fatal','غير معروف':'Unknown',
+  'جدي':'Serious','غير جدي':'Non-serious',
+  'الوفاة':'Result in death','إعاقة أو عجز':'Disabling or incapacitating','مهدد للحياة':'Life threatening','تشوه خلقي':'Congenital anomaly','استطالة الإقامة بالمستشفى':'Prolonged hospitalisation','حالة طبية مهمة أخرى':'Other medically important condition',
+  'مشتبه فيه':'Suspect','مصاحب':'Concomitant','متفاعل':'Interacting','لم يُعطَ':'Drug not administered',
+  'كبسولات':'Capsule','كريم':'Cream','بخاخ':'Aerosol spray','حقنة شرجية':'Enema','حبيبات':'Granules','حقن':'Injection','لوشن':'Lotion','أقراص استحلاب':'Lozenge','مرهم':'Ointment','محلول':'Solution','شراب':'Syrup','أقراص':'Tablet',
+  'فوق الجافية':'Epidural','داخل البطن':'Intra-abdominal','داخل الشريان':'Intra-arterial','داخل المفصل':'Intra-articular','داخل الأدمة':'Intradermal','محلول وريدي بالتقطير':'Intravenous drip','وريدي':'Intravenous','أنفي':'Nasal','فموي':'Oral','شرجي':'Rectal','تحت الجلد':'Subcutaneous','تحت اللسان':'Sublingual','موضعي':'Topical','عبر الجلد':'Transdermal','مهبلي':'Vaginal',
+  'صالح':'Valid','غير صالح':'Invalid',
+  'أحرف اسم المريض':'Patient initials','النوع':'Sex','تاريخ آخر دورة شهرية':'Last menstrual period','السن':'Age','الوزن (كجم)':'Weight (kg)','الطول (سم)':'Height (cm)','الفئة العمرية':'Age group','التاريخ المرضي':'Past medical history',
+  'التفاعل (ADR)':'Reaction (ADR)','وصف التفاعل':'Reaction narrative','تاريخ بداية التفاعل':'Reaction start','تاريخ انتهاء التفاعل':'Reaction end','نتيجة التفاعل':'Outcome','درجة الجدية':'Degree of seriousness','التحاليل والإجراءات':'Tests and procedures','سرد الحالة':'Case narrative',
+  'تاريخ إبلاغ نقطة الاتصال':'Date notified','اسم المُبلِّغ':'Reporter name','صفة المُبلِّغ':'Reporter qualification','قسم المُبلِّغ':'Reporter department','تليفون المُبلِّغ':'Reporter phone','إيميل المُبلِّغ':'Reporter email',
+  'اسم نقطة الاتصال':'Focal point name','تليفون نقطة الاتصال':'Focal point phone','إيميل نقطة الاتصال':'Focal point email','تعليق المُبلِّغ على الحالة':'Reporter comment','تاريخ إرسالي للتقارير':'Date submitted by me','ملاحظاتي':'My notes',
+  'الاسم التجاري':'Trade name','المادة الفعالة':'Active constituents','دور الدواء':'Drug role','الشركة المصنعة (MAH)':'MAH','التركيز':'Strength','الاستطباب':'Indication','الجرعة والمدة والفاصل':'Dose / duration / interval','الشكل الدوائي':'Dosage form','طريق الإعطاء':'Route','رقم التشغيلة':'Batch number','بداية الإعطاء':'Start of administration','نهاية الإعطاء':'End of administration',
+  'دواء':'Drug','الأربع أقسام':'Four sections','حفظ الحالة':'Save case',
+  'أول حرف من الاسم الأول والأخير، زي م.ح.':'First letters of first and last name, e.g. M.H.',
+  'ذكر ولا أنثى.':'Male or female.','للستات بس: حامل ولا مرضع. لو مش ينطبق اختار لا ينطبق.':'For women only: pregnant or lactating. Otherwise pick N/A.',
+  'لو المريضة حامل أو في سن الإنجاب.':'If pregnant or of childbearing age.','اكتبها زي ما هي: ٣٤ سنة أو ٨ شهور.':'Write it as is: 34 years, or 8 months.',
+  'الوزن بالكيلو.':'Weight in kg.','الطول بالسنتيمتر.':'Height in cm.','اختار أقرب فئة لسنه.':'Pick the closest group.','أمراضه القديمة وأي تفاصيل مهمة.':'Past conditions and anything important.',
+  'سطر قصير عن اللي حصل، أو دوس على اللي تحته.':'One short line, or tap a chip below.','احكي اللي حصل بالتفصيل.':'Describe what happened.','يوم ما ظهرت الأعراض.':'The day symptoms started.','يوم ما خفت، أو سيبها فاضية لو لسه مستمر.':'The day it resolved, or leave empty if ongoing.',
+  'المريض بقى إيه في الآخر.':'How the patient ended up.','جدي ولا غير جدي — ده اللي بيتحسب في التقرير الشهري.':'Serious or not: this feeds the monthly report.','لو جدي: إيه اللي خلاه جدي؟':'If serious, what made it serious?',
+  'أي تحاليل أو أشعة اتعملت ونتايجها.':'Any tests done and their results.','قصة الحالة كاملة في سطرين.':'The whole case in two lines.',
+  'نفس اللي في الإعدادات، وتقدر تغيّره للحالة دي.':'Same as settings; you can change it per case.','يوم ما عرفت بالحالة وبلّغت.':'The day you heard about it and reported.','اللي بلّغك، زي د. سامي.':'Who told you, e.g. Dr. Sami.','وظيفته إيه.':'Their role.','القسم اللي هو فيه.':'Their department.',
+  'رقم تليفونه (اختياري).':'Phone number (optional).','إيميله (اختياري).':'Email (optional).','مسؤول الـ PV في المستشفى.':'The hospital PV focal point.','تليفونه (اختياري).':'Phone (optional).','إيميله (اختياري).':'Email (optional).',
+  'أي كلام قاله المُبلِّغ عن الحالة.':'Anything the reporter said about the case.','بيقسّم التقارير لسليمة وغير سليمة في التقرير الشهري.':'Splits valid from invalid reports monthly.','اقفلها لو لسه محتاج تبلّغ.':'Switch off if not reported yet.',
+  'يوم ما بعت التقرير للمستشفى أو الشركة.':'The day you sent it to the hospital.','أي حاجة عايز تفتكرها إنت، مش بتتبعت.':'Your own note; never sent.',
+  'اسم الدواء زي ما هو على العلبة.':'The name as printed.','المادة الفعالة وجرعتها لو مكتوبة.':'Active ingredient and its strength.','مشتبه فيه = اللي شاكك فيه. مصاحب = دواء تاني كان بياخده.':'Suspect = the one you suspect. Concomitant = another drug taken.',
+  'اسم الشركة اللي على العلبة.':'Company on the pack.','مثال: ٥٠٠ مجم.':'e.g. 500 mg.','الدواء متوصف ليه؟':'What was it prescribed for?','مثال: قرص كل ٨ ساعات لمدة ٥ أيام.':'e.g. one tablet every 8 hours for 5 days.','اقراها من العلبة.':'Read it from the pack.','الدواء اتاخد إزاي.':'How it was given.',
+  'الرقم الصغير المطبوع على العلبة (اختياري).':'The small printed number (optional).','أول يوم بدأ ياخده.':'First day taken.','آخر يوم، أو سيبها فاضية لو لسه بياخده.':'Last day, or leave empty if ongoing.',
+  'مسودة محفوظة':'Saved draft','يتولد تلقائيًا عند الحفظ':'Generated on save','اكتب حاجة واحدة على الأقل':'Fill at least one field',
+  'ملاحظة':'Note','الحالة':'Case','رجوع':'Back',
+  'حقول الحالة':'Case fields','سطور مش مفهومة':'Lines not understood','قيم مش من الاختيارات':'Values not in the choices','مفيش حاجة اتقرأت.':'Nothing was read.','مفيش حاجة اتقرأت':'Nothing was read','فيه قيم مش من الاختيارات — صلّحها الأول':'Some values are not allowed - fix them first','فيه سطور مش مفهومة — هتتخطى':'Some lines will be skipped','فيه قيم مش من الاختيارات':'Some values are not allowed','اتلزق':'Filled in','خانة':'fields','حالات جدية':'Serious cases','جدي / غير جدي':'Serious / non-serious','الأربع أقسام':'Four sections','التلات دواخل اختيارية — افتح اللي محتاجه بس.':'The three drug blocks are optional; open only what you need.','رقم الحالة':'Case number','معاينة':'Preview','تطبيق':'Apply','لزق حالة':'Paste case','حفظ الحالة':'Save case','الحالة':'Case','تم الإبلاغ':'Reported','لسه ما اتبلغش':'Not reported yet'
+  ,'المرفقات':'Attachments','إرفاق صور أو ملفات':'Attach photos or files','صور الفورم أو التحاليل — بتتخزن على الجهاز بس.':'Photos of the form or lab results - stored on this phone only.','اتضاف':'Added','مرفق':'file','المساحة مش كفاية — الملف مش هيتضاف':'Not enough space - the file was not added','بايت':'B','ك.ب':'KB','م.ب':'MB','المستخدم':'Used','من':'of','شيل':'Remove','شيل المرفق؟':'Remove this attachment?','هيتشال من الحالة نهائيًا.':'It will be removed from the case for good.','اتشال المرفق':'Attachment removed','الملف مش موجود':'File not found','مش قادر أفتح الملف':'Cannot open this file','بيتنزّل':'Downloading','بيتحسب المساحة...':'Checking space...','المرفقات بتتخزن على الجهاز':'Attachments are stored on this phone','ملف':'file','تنزيل الملف':'Download file','المرفق':'Attachment'
+  ,'أول حرف من اسمه الأول والأخير، زي م.ح — من غير الاسم كامل.':'First letters of first and last name, e.g. M.H - not the full name.',
+  'حامل ولا مرضع ولا مش ينطبق — للستات بس.':'Pregnant, lactating, or not applicable - women only.',
+  'لو حامل أو في سن الإنجاب.':'If pregnant or of childbearing age.',
+  'اكتبها زي ما هي: ٨ شهور، ٢٥ سنة، ٦٧.':'Write it as it is: 8 months, 25 years, 67.',
+  'الوزن بالكيلو، مثال ٧٠.':'Weight in kg, e.g. 70.',
+  'الطول بالسنتيمتر، مثال ١٧٠.':'Height in cm, e.g. 170.',
+  'اختار أقرب فئة لسنه.':'Pick the closest age group.',
+  'أمراضه القديمة، مثال: ضغط وسكري من ٢٠١٩.':'Past conditions, e.g. hypertension and diabetes since 2019.',
+  'سطر قصير عن اللي حصل، أو دوس على اللي تحته.':'One short line, or tap a chip below.',
+  'احكي اللي حصل: ظهر إيه، بعد قد إيه من الدواء، وعملتوا إيه.':'Tell what happened: what appeared, how long after the drug, and what you did.',
+  'يوم ما ظهرت الأعراض.':'The day symptoms appeared.',
+  'يوم ما خفت، أو سيبها فاضية لو لسه مستمر.':'The day it resolved, or leave it empty if ongoing.',
+  'المريض بقى إيه في الآخر.':'How the patient ended up.',
+  'جدي ولا غير جدي — ده اللي بيتحسب في التقرير الشهري.':'Serious or not - this feeds the monthly report.',
+  'لو جدي: إيه اللي خلاه جدي؟':'If serious, what made it serious?',
+  'أي تحاليل أو أشعة اتعملت، وطلعت إيه.':'Any tests or imaging done, and what they showed.',
+  'قصة الحالة كاملة في سطرين، بالطريقة اللي بتحكيها.':'The whole case in two lines, the way you would tell it.',
+  'نفس اللي في الإعدادات، وتقدر تغيّره للحالة دي.':'Same as settings; you can change it for this case.',
+  'يوم ما عرفت بالحالة وبلّغت نقطة الاتصال.':'The day you heard about it and told the focal point.',
+  'اللي بلّغك، مثال: د. سامي.':'Who told you, e.g. Dr. Sami.',
+  'وظيفته إيه.':'Their role.',
+  'القسم اللي هو فيه، مثال: PICU.':'Their department, e.g. PICU.',
+  'تليفونه لو معاك (اختياري).':'Their phone if you have it (optional).',
+  'إيميله لو معاك (اختياري).':'Their email if you have it (optional).',
+  'مسؤول الـ PV في المستشفى — بيتعبى من الإعدادات.':'The hospital PV focal point - filled from settings.',
+  'تليفونه — بيتعبى من الإعدادات.':'Their phone - filled from settings.',
+  'إيميله — بيتعبى من الإعدادات.':'Their email - filled from settings.',
+  'أي كلام قاله المُبلِّغ عن الحالة.':'Anything the reporter said about the case.',
+  'صالح ولا غير صالح — ده اللي بيقسّم التقارير في الشهري.':'Valid or invalid - this splits reports in the monthly screen.',
+  'اقفلها لو لسه محتاج تبلّغ.':'Switch off if not reported yet.',
+  'يوم ما بعت التقرير للمستشفى أو الشركة.':'The day you sent it to the hospital or company.',
+  'أي حاجة عايز تفتكرها إنت، مش بتتبعت.':'Anything you want to remember; never sent.',
+  'المريض ظهرت عليه [الأعراض] بعد [مدة] من [الدواء]، فوقفناه و[الإجراء]، واتحسن بعد [مدة].':'The patient developed [symptoms] [time] after [drug]; we stopped it and [action], and improved after [time].',
+  'مريض [التشخيص] جاله [التفاعل] من [الدواء] وخد [العلاج] واتحسن، ووقفنا [الدواء] وخد بداله [البديل].':'A patient with [diagnosis] developed [reaction] from [drug], received [treatment] and improved; we stopped [drug] and started [alternative].',
+  'ناقص بيانات: [ ]. تاريخ [ ] شكله افتراضي، راجعه.':'Missing data: [ ]. The date [ ] looks like a placeholder; check it.',
+  'حط جملة جاهزة':'Insert a ready sentence',
+  'مسؤول الـ PV في المستشفى':'The hospital PV focal point',
+  'اختياري — بيتعبى في الحالات الجديدة.':'Optional - filled in new cases.',
+  'اسم نقطة الاتصال':'Focal point name','تليفون نقطة الاتصال':'Focal point phone','إيميل نقطة الاتصال':'Focal point email',
+};
+
+/* ------------------------------ حالة ------------------------------- */
+var DB  = {v:1, seq:{}, cases:[]};
+var CFG = {hospital:'', focalName:'', focalPhone:'', focalEmail:'', arabicDigits:true, lang:'ar'};
+var FS  = null;       // الفورم اللي مفتوح دلوقتي
+var FSid = null;      // لو بنعدّل حالة موجودة
+var CUR = null;       // الحالة المعروضة في التفاصيل
+
+/* --------------------------- أدوات صغيرة --------------------------- */
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+
+function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+
+function load(){
+  var d = lsGet(DB_KEY);
+  if (d && d.cases) DB = d;
+  DB.seq = DB.seq || {};
+  DB.cases = (DB.cases || []).map(function(c){ return migrateCase(c); });
+  DB.v = 2;
+  var g = lsGet(CFG_KEY);
+  if (g) CFG = Object.assign(CFG, g);
+  if (!CFG.lang) CFG.lang = 'ar';
+  MON = lsGet(MON_KEY) || [];
+  saveDB();
+}
+
+/* ترقية الحالات القديمة للشكل الجديد من غير ما يضيع أي حاجة */
+function migrateCase(c){
+  if (!c || c.v === 2) return c;
+  var n = blankCase();
+  n.id = c.id || '';
+  n.hospital = c.hospital || n.hospital;
+  n.notifiedDate = c.reportDate || '';
+  n.reportDate = c.reportDate || '';
+  n.repName = c.reporterName || '';
+  n.repQual = (c.reporter === 'صيدلي' || c.reporter === 'طبيب' || c.reporter === 'تمريض') ? c.reporter : '';
+  n.repDept = c.dept || '';
+  n.reactionEvent = c.reaction || '';
+  n.chips = c.chips || [];
+  n.onset = c.reactionStart || '';
+  n.ended = c.ongoing ? '' : (c.reactionEnd || '');
+  n.serious = (c.severity === 'شديد' || c.severity === 'مميت') ? 'جدي' : (c.severity ? 'غير جدي' : '');
+  n.degree = c.severity === 'مميت' ? 'الوفاة' : c.severity === 'شديد' ? 'حالة طبية مهمة أخرى' : '';
+  n.reporterComment = c.notes || '';
+  n.validity = c.validity || 'صالح';
+  n.reported = (c.reported === false) ? false : true;
+  n.submittedDate = c.submittedDate || '';
+  n.drugs = [{
+    trade:c.drug || '', active:c.active || '', role:c.drug ? 'مشتبه فيه' : '', mah:c.company || '',
+    strength:'', indication:'', dose:'', form:'', route:'', batch:'', start:c.drugStart || '', end:''
+  }, blankDrug(), blankDrug()];
+  n.attachments = c.attachments || [];
+  n.createdAt = c.createdAt || ''; n.updatedAt = c.updatedAt || '';
+  n._migrated = true;
+  return n;
+}
+
+function saveDB(){ lsSet(DB_KEY, DB); }
+function saveCFG(){ lsSet(CFG_KEY, CFG); }
+
+/* أرقام عربية */
+function dg(v){
+  if (v === null || v === undefined) return '';
+  var s = String(v);
+  if (!CFG.arabicDigits) return s;
+  if (CFG.lang === 'en') return s;
+  return s.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+}
+/* يرجع الأرقام إنجليزي (للتخزين والتصدير) */
+function undg(s){
+  return String(s == null ? '' : s).replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+                                 .replace(/[۰-۹]/g, function(d){ return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); });
+}
+function todayISO(){
+  var d = new Date(), z = function(n){ return String(n).padStart(2,'0'); };
+  return d.getFullYear() + '-' + z(d.getMonth()+1) + '-' + z(d.getDate());
+}
+function fmtDate(iso){
+  if (!iso) return '—';
+  var p = String(iso).split('-');
+  if (p.length < 3) return iso;
+  return dg(p[2] + '/' + p[1] + '/' + p[0]);
+}
+function isoToDmy(iso){
+  var p = String(iso || '').split('-');
+  if (p.length < 3) return '';
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function dmyToIso(s){
+  var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+  if (!m) return '';
+  var d = +m[1], mo = +m[2], y = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  var dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+  return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+function maskDmy(raw){
+  var d = undg(String(raw || '')).replace(/[^0-9]/g, '').slice(0, 8);
+  var out = d.slice(0, 2);
+  if (d.length > 2) out += '/' + d.slice(2, 4);
+  if (d.length > 4) out += '/' + d.slice(4, 8);
+  return out;
+}
+function monthKey(iso){ return iso ? String(iso).slice(0,7) : ''; }
+/* لما تدوس على خانة تاريخ، النص بيتحدد كله عشان الكتابة تستبدله */
+document.addEventListener('focusin', function(e){
+  var el = e.target;
+  try { if (el && el.getAttribute && el.getAttribute('data-date')) el.select(); } catch(err){}
+});
+function monthLabel(key){
+  var p = key.split('-');
+  if (p.length < 2) return key;
+  return (MONTHS_AR[+p[1]-1] || p[1]) + ' ' + p[0];
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = (CFG.lang === 'en') ? (EN[msg] || msg) : msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+}
+function openModal(id){ $('#'+id).classList.add('on'); }
+function closeModal(id){ $('#'+id).classList.remove('on'); }
+function confirmBox(title, msg, onYes){
+  $('#cf-title').textContent = (CFG.lang === 'en') ? (EN[title] || title) : title;
+  $('#cf-msg').textContent = (CFG.lang === 'en') ? (EN[msg] || msg) : msg;
+  var yes = $('#cf-yes');
+  var clone = yes.cloneNode(true);
+  yes.parentNode.replaceChild(clone, yes);
+  clone.addEventListener('click', function(){ closeModal('scrim-confirm'); onYes(); });
+  openModal('scrim-confirm');
+}
+
+/* ------------------------------ التنقل ----------------------------- */
+function go(hash){
+  if (location.hash === hash) render(); else location.hash = hash;
+}
+function currentRoute(){
+  var h = (location.hash || '').replace(/^#\/?/, '');
+  return h || 'home';
+}
+function render(){
+  var r = currentRoute();
+  var parts = r.split('/');
+  var name = parts[0] || 'home';
+
+  $$('.screen').forEach(function(s){ s.classList.remove('on'); });
+
+  if (name === 'form') {
+    openForm(parts[1] || null);
+    $('#scr-form').classList.add('on');
+    window.scrollTo(0,0);
+  } else if (name === 'case') {
+    openDetail(parts[1] || null);
+    $('#scr-detail').classList.add('on');
+    window.scrollTo(0,0);
+  } else if (name === 'list') {
+    renderList();
+    $('#scr-list').classList.add('on');
+  } else if (name === 'stats') {
+    renderStats();
+    $('#scr-stats').classList.add('on');
+  } else if (name === 'monthly') {
+    renderMonthly();
+    $('#scr-monthly').classList.add('on');
+  } else if (name === 'export') {
+    renderExport();
+    $('#scr-export').classList.add('on');
+  } else {
+    renderHome();
+    $('#scr-home').classList.add('on');
+  }
+  applyLang();
+}
+
+/* ------------------------------ الرئيسية ---------------------------- */
+function renderHome(){
+  var real = DB.cases;
+  var total = real.length;
+  var pending = real.filter(function(c){ return !c.reported; }).length;
+  var mk = monthKey(todayISO());
+  var thisMonth = real.filter(function(c){ return monthKey(c.reportDate) === mk; }).length;
+  $('#home-total').textContent = dg(total);
+  $('#home-pending').textContent = dg(pending);
+  $('#home-month').textContent = dg(thisMonth);
+}
+
+/* ============================== الفورم ============================== */
+var FTAB = 'pt';
+
+function blankDrug(){ return {trade:'',active:'',role:'',mah:'',strength:'',indication:'',dose:'',form:'',route:'',batch:'',start:'',end:''}; }
+
+function blankCase(){
+  return {
+    v:2, id:'', hospital: CFG.hospital || '',
+    notifiedDate:'', repName:'', repQual:'', repDept:'', repPhone:'', repEmail:'',
+    focalName: CFG.focalName || '', focalPhone: CFG.focalPhone || '', focalEmail: CFG.focalEmail || '',
+    initials:'', sex:'', patientIs:'', lmp:'', ageText:'', weight:'', height:'', ageGroup:'', history:'',
+    reactionEvent:'', chips:[], narrative:'', onset:'', ended:'', outcome:'', serious:'', degree:'',
+    tests:'', caseNarrative:'',
+    drugs:[blankDrug(), blankDrug(), blankDrug()],
+    reporterComment:'', validity:'صالح', reported:true, submittedDate:'', notes:'',
+    attachments:[],
+    reportDate: todayISO(), createdAt:'', updatedAt:''
+  };
+}
+
+function hasAny(c){
+  if (!c) return false;
+  if ((c.attachments || []).length) return true;
+  if (String(c.reactionEvent||'').trim() || String(c.repName||'').trim() || String(c.initials||'').trim() || String(c.repDept||'').trim()) return true;
+  return (c.drugs||[]).some(function(d){ return d && String(d.trade||'').trim(); });
+}
+
+function fopts(f){ return (typeof f.opts === 'function') ? f.opts() : (f.opts || []); }
+
+function fieldHTML(f){
+  var id = 'f-' + f.k;
+  var lbl = '<label for="' + id + '">' + esc(t(f.label)) + '</label>';
+  var h = '<div class="field">';
+  if (f.type === 'seg') {
+    h += '<label>' + esc(t(f.label)) + '</label><div class="seg auto" data-seg="' + f.k + '">' +
+      fopts(f).map(function(o){ return '<button type="button" data-v="' + esc(o) + '">' + esc(t(o)) + '</button>'; }).join('') + '</div>';
+  } else if (f.type === 'select') {
+    h += lbl + '<select id="' + id + '" data-f="' + f.k + '"><option value="">' + esc(t('اختر')) + '</option>' +
+      fopts(f).map(function(o){ return '<option value="' + esc(o) + '">' + esc(t(o)) + '</option>'; }).join('') + '</select>';
+  } else if (f.type === 'textarea') {
+    h += lbl + (f.chips ? '<div class="chips" id="chips"></div>' : '') +
+      '<textarea id="' + id + '" data-f="' + f.k + '"></textarea>' +
+      (f.tpl ? '<button type="button" class="tplbtn" data-tpl="' + f.k + '">' + esc(t('حط جملة جاهزة')) + '</button>' : '');
+  } else if (f.type === 'date') {
+    h += lbl + '<input id="' + id + '" data-f="' + f.k + '" data-date="1" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" maxlength="10">';
+  } else if (f.type === 'bool') {
+    h += '<div class="toggle"><div><div class="tl">' + esc(t(f.label)) + '</div>' +
+      (f.hint ? '<div class="ts">' + esc(t(f.hint)) + '</div>' : '') +
+      '</div><div class="sw" id="sw-' + f.k + '" data-toggle="' + f.k + '" role="switch" aria-checked="false"></div></div>';
+    return h + '</div>';
+  } else {
+    h += lbl + '<input id="' + id + '" data-f="' + f.k + '" type="text" autocomplete="off"' + (f.mode ? ' inputmode="' + f.mode + '"' : '') + '>';
+  }
+  if (f.hint) h += '<div class="hint">' + esc(t(f.hint)) + '</div>';
+  return h + '</div>';
+}
+
+function drugTitle(i){
+  var d = (FS.drugs && FS.drugs[i]) || {};
+  return t('دواء') + ' ' + dg(i + 1) + (d.trade ? ' — ' + d.trade : '');
+}
+
+function drugHTML(i){
+  var d = (FS.drugs && FS.drugs[i]) || blankDrug();
+  var open = (i === 0 || !!d._open) ? ' open' : '';
+  var body = DRUG_FIELDS.map(function(f){
+    var id = 'd' + i + '-' + f.k;
+    var lbl = '<label for="' + id + '">' + esc(t(f.label)) + '</label>';
+    var h = '<div class="field">';
+    if (f.type === 'seg') {
+      h += '<label>' + esc(t(f.label)) + '</label><div class="seg auto" data-fdseg="' + i + '.' + f.k + '">' +
+        fopts(f).map(function(o){ return '<button type="button" data-v="' + esc(o) + '">' + esc(t(o)) + '</button>'; }).join('') + '</div>';
+    } else if (f.type === 'select') {
+      h += lbl + '<select id="' + id + '" data-fd="' + i + '.' + f.k + '"><option value="">' + esc(t('اختر')) + '</option>' +
+        fopts(f).map(function(o){ return '<option value="' + esc(o) + '">' + esc(t(o)) + '</option>'; }).join('') + '</select>';
+    } else if (f.type === 'date') {
+      h += lbl + '<input id="' + id + '" data-fd="' + i + '.' + f.k + '" data-date="1" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" maxlength="10">';
+    } else {
+      h += lbl + '<input id="' + id + '" data-fd="' + i + '.' + f.k + '" type="text" autocomplete="off">';
+    }
+    if (f.hint) h += '<div class="hint">' + esc(t(f.hint)) + '</div>';
+    return h + '</div>';
+  }).join('');
+  return '<details class="dcard" data-d="' + i + '"' + open + '>' +
+    '<summary>' + esc(drugTitle(i)) + '</summary><div class="dbody">' + body + '</div></details>';
+}
+
+function buildForm(){
+  var box = $('#f-body');
+  if (!box || !FS) return;
+  // المستشفى أول سؤال في الفورم، بره الأقسام — من نفس الـ FIELDS
+  var first = FIELDS.filter(function(f){ return f.k === 'hospital'; })[0];
+  var fbox = $('#f-first');
+  if (fbox) fbox.innerHTML = first ? '<div class="card">' + fieldHTML(first) + '</div>' : '';
+  var html = '';
+  TABS.forEach(function(tb){
+    html += '<div class="fpane" data-pane="' + tb.id + '"' + (tb.id === FTAB ? '' : ' hidden') + '>';
+    if (tb.id === 'drugs') {
+      html += '<div class="card">' + [0,1,2].map(drugHTML).join('') +
+        '<div class="hint">' + esc(t('التلات دواخل اختيارية — افتح اللي محتاجه بس.')) + '</div></div>';
+    } else {
+      var fs = FIELDS.filter(function(f){ return f.sec === tb.id && f.k !== 'hospital'; });
+      if (tb.id === 'rx') {
+        html += '<div class="card">' + fs.slice(0,4).map(fieldHTML).join('') + '</div>';
+        html += '<div class="card">' + fs.slice(4).map(fieldHTML).join('') + '</div>';
+      } else {
+        html += '<div class="card">' + fs.map(fieldHTML).join('') + '</div>';
+      }
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  buildChips();
+  paintTabs();
+  paintAttach();
+}
+
+function buildChips(){
+  var box = $('#chips');
+  if (!box) return;
+  box.innerHTML = '';
+  QUICK.forEach(function(q){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-chip', q);
+    b.textContent = t(q);
+    box.appendChild(b);
+  });
+}
+
+function paintTabs(){
+  $$('#f-tabs button').forEach(function(b){
+    b.classList.toggle('sel', b.getAttribute('data-tab') === FTAB);
+  });
+  $$('#f-body .fpane').forEach(function(p){
+    p.hidden = (p.getAttribute('data-pane') !== FTAB);
+  });
+}
+
+function paintForm(){
+  if (!FS) return;
+  $$('[data-f]').forEach(function(el){
+    var k = el.getAttribute('data-f');
+    var v = FS[k];
+    if (el.getAttribute('data-date')) el.value = isoToDmy(v);
+    else el.value = (v === null || v === undefined) ? '' : v;
+  });
+  $$('[data-fd]').forEach(function(el){
+    var p = el.getAttribute('data-fd').split('.');
+    var d = (FS.drugs && FS.drugs[+p[0]]) || {};
+    var v = d[p[1]];
+    if (el.getAttribute('data-date')) el.value = isoToDmy(v);
+    else el.value = (v === null || v === undefined) ? '' : v;
+  });
+  $$('[data-seg]').forEach(function(box){
+    var k = box.getAttribute('data-seg');
+    $$('button', box).forEach(function(b){ b.classList.toggle('sel', FS[k] === b.getAttribute('data-v')); });
+  });
+  $$('[data-fdseg]').forEach(function(box){
+    var p = box.getAttribute('data-fdseg').split('.');
+    var d = (FS.drugs && FS.drugs[+p[0]]) || {};
+    $$('button', box).forEach(function(b){ b.classList.toggle('sel', d[p[1]] === b.getAttribute('data-v')); });
+  });
+  $$('[data-toggle]').forEach(function(sw){
+    var k = sw.getAttribute('data-toggle');
+    sw.classList.toggle('on', !!FS[k]);
+    sw.setAttribute('aria-checked', FS[k] ? 'true' : 'false');
+  });
+  $$('#chips button').forEach(function(b){
+    b.classList.toggle('sel', (FS.chips||[]).indexOf(b.getAttribute('data-chip')) !== -1);
+  });
+}
+
+/* ---- المسودة: كتابة متأخرة وأثناء الكتابة، وكتابة فورية لما التطبيق يتقفل أو يتصغّر ---- */
+var DRAFT_T = null;
+
+function draftBridge(){
+  return (window.AndroidBridge && typeof window.AndroidBridge.saveDraft === 'function') ? window.AndroidBridge : null;
+}
+
+function draftJSON(){
+  if (!FS) return null;
+  return {f: FS, t: Date.now(), id: FSid || null};
+}
+
+function writeDraftNow(){
+  if (!FS) return;
+  var d = draftJSON();
+  lsSet(DRAFT_KEY, d);
+  try { var b = draftBridge(); if (b) b.saveDraft(JSON.stringify(d)); } catch(e){}
+}
+
+// مش على كل حرف — بعد ما يبطّل يكتب شوية
+function saveDraft(){
+  if (!FS) return;
+  clearTimeout(DRAFT_T);
+  DRAFT_T = setTimeout(writeDraftNow, 600);
+}
+
+function flushDraft(){
+  clearTimeout(DRAFT_T);
+  writeDraftNow();
+}
+window.__pvFlush = flushDraft;
+
+function readDraft(){
+  var a = lsGet(DRAFT_KEY), b = null;
+  try {
+    var br = draftBridge();
+    if (br && typeof br.loadDraft === 'function') {
+      var raw = br.loadDraft();
+      if (raw) b = JSON.parse(raw);
+    }
+  } catch(e){ b = null; }
+  if (!a) return b;
+  if (!b) return a;
+  return ((b.t || 0) > (a.t || 0)) ? b : a;
+}
+
+function clearDraft(){
+  clearTimeout(DRAFT_T);
+  lsSet(DRAFT_KEY, null);
+  try { var b = draftBridge(); if (b && typeof b.clearDraft === 'function') b.clearDraft(); } catch(e){}
+}
+
+function setDateVal(raw, setter, el){
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) { setter(raw); el.value = isoToDmy(raw); }
+  else { el.value = maskDmy(raw); setter(dmyToIso(el.value)); }
+}
+
+function onFieldInput(e){
+  var el = e.target;
+  if (!el || !FS || !el.getAttribute) return;
+  var fd = el.getAttribute('data-fd');
+  if (fd) {
+    var p = fd.split('.'), i = +p[0], k = p[1];
+    FS.drugs = FS.drugs || [];
+    FS.drugs[i] = FS.drugs[i] || blankDrug();
+    var set = function(v){ FS.drugs[i][k] = v; };
+    if (el.getAttribute('data-date')) setDateVal(String(el.value||''), set, el);
+    else set(el.value);
+    var sm = $('details[data-d="' + i + '"] summary');
+    if (sm) sm.textContent = drugTitle(i);
+    saveDraft();
+    return;
+  }
+  var k2 = el.getAttribute('data-f');
+  if (!k2) return;
+  if (el.getAttribute('data-date')) setDateVal(String(el.value||''), function(v){ FS[k2] = v; }, el);
+  else FS[k2] = el.value;
+  saveDraft();
+}
+
+function insertTemplate(k){
+  var f = null;
+  FIELDS.forEach(function(x){ if (x.k === k) f = x; });
+  if (!f || !f.tpl || !FS) return;
+  var ta = $('#f-' + k);
+  if (!ta) return;
+  var cur = String(ta.value || '');
+  var tpl = t(f.tpl);
+  ta.value = cur.trim() ? cur.replace(/\s+$/, '') + '\n' + tpl : tpl;
+  FS[k] = ta.value;
+  flushDraft();
+  var i = ta.value.indexOf('['), j = ta.value.indexOf(']', i);
+  ta.focus();
+  if (i >= 0 && j > i) ta.setSelectionRange(i, j + 1);
+  else ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+function toggleChip(v){
+  var i = (FS.chips||[]).indexOf(v);
+  var ta = $('#f-reactionEvent');
+  if (i === -1) {
+    FS.chips = FS.chips || [];
+    FS.chips.push(v);
+    if (ta && ta.value.indexOf(v) === -1) {
+      ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/,'') + '\n' : '') + t(v);
+      FS.reactionEvent = ta.value;
+    }
+  } else {
+    FS.chips.splice(i, 1);
+    if (ta) {
+      ta.value = ta.value.split('\n').filter(function(l){ return l.trim() !== v; }).join('\n');
+      FS.reactionEvent = ta.value;
+    }
+  }
+  paintForm();
+  flushDraft();
+}
+
+function nextCaseId(dateISO){
+  var y = String(dateISO || todayISO()).slice(0,4) || String(new Date().getFullYear());
+  var n = (DB.seq[y] || 0) + 1;
+  DB.seq[y] = n;
+  return 'ADR-' + y + '-' + String(n).padStart(4,'0');
+}
+
+function saveCase(){
+  if (!FS) return;
+  if (!hasAny(FS)) { toast(t('اكتب حاجة واحدة على الأقل')); return; }
+  var now = new Date().toISOString();
+  var c = FS;
+  c.v = 2;
+  c.ageText = String(c.ageText || '').trim();
+  c.reportDate = c.notifiedDate || c.reportDate || todayISO();
+  c.validity = c.validity || 'صالح';
+
+  if (FSid) {
+    var i = DB.cases.map(function(x){ return x.id; }).indexOf(FSid);
+    c.id = FSid;
+    c.updatedAt = now;
+    c.createdAt = (DB.cases[i] && DB.cases[i].createdAt) || now;
+    DB.cases[i] = c;
+  } else {
+    c.id = nextCaseId(c.reportDate);
+    c.createdAt = now;
+    c.updatedAt = now;
+    DB.cases.unshift(c);
+    clearDraft();
+  }
+  saveDB();
+  var wasNew = !FSid;
+  var cid = c.id;
+  FS = null; FSid = null;
+  toast(wasNew ? (t('اتحفظت الحالة') + ' ' + cid) : t('اتعدّلت الحالة'));
+  go('#/case/' + cid);
+}
+
+function openForm(id){
+  var isEdit = !!id;
+  var draft = readDraft();
+  if (isEdit) {
+    var c = DB.cases.filter(function(x){ return x.id === id; })[0];
+    if (!c) { go('#/list'); return; }
+    FS = JSON.parse(JSON.stringify(c));
+    FSid = id;
+    $('#form-title').firstChild.nodeValue = t('تعديل حالة');
+    $('#form-sub').textContent = c.id;
+    $('#f-caseNo').textContent = c.id;
+    // مسودة تعديل أحدث من آخر حفظ للحالة
+    if (draft && draft.id === id && draft.f && draft.f.v === 2 && (draft.t || 0) > Date.parse(c.updatedAt || 0)) {
+      FS = draft.f;
+      $('#form-sub').textContent = t('مسودة محفوظة');
+      setTimeout(function(){ toast(t('رجّعتلك المسودة اللي كانت مكتوبة')); }, 250);
+    }
+  } else {
+    if (draft && !draft.id && draft.f && draft.f.v === 2 && hasAny(draft.f)) {
+      FS = draft.f; FSid = null;
+      $('#form-title').firstChild.nodeValue = t('إضافة حالة');
+      $('#form-sub').textContent = t('مسودة محفوظة');
+      $('#f-caseNo').textContent = t('يتولد تلقائيًا عند الحفظ');
+      setTimeout(function(){ toast(t('رجّعتلك المسودة اللي كانت مكتوبة')); }, 250);
+    } else {
+      FS = blankCase(); FSid = null;
+      $('#form-title').firstChild.nodeValue = t('إضافة حالة');
+      $('#form-sub').textContent = t('الأربع أقسام');
+      $('#f-caseNo').textContent = t('يتولد تلقائيًا عند الحفظ');
+    }
+  }
+  if (!FS.chips) FS.chips = [];
+  if (!FS.drugs || !FS.drugs.length) FS.drugs = [blankDrug(), blankDrug(), blankDrug()];
+  FTAB = 'pt';
+  buildForm();
+  paintForm();
+}
+
+function wireForm(){
+  var form = $('#scr-form');
+  form.addEventListener('click', function(e){
+    if (!FS) return;
+    var tb = e.target.closest('#f-tabs button');
+    if (tb) { FTAB = tb.getAttribute('data-tab'); paintTabs(); return; }
+    var chip = e.target.closest('button[data-chip]');
+    if (chip) { toggleChip(chip.getAttribute('data-chip')); return; }
+    var sw = e.target.closest('[data-toggle]');
+    if (sw) { var tk = sw.getAttribute('data-toggle'); FS[tk] = !FS[tk]; paintForm(); flushDraft(); return; }
+    var tpl = e.target.closest('button[data-tpl]');
+    if (tpl) { insertTemplate(tpl.getAttribute('data-tpl')); return; }
+    var seg = e.target.closest('button[data-v]');
+    if (seg) {
+      var box = seg.parentNode, v = seg.getAttribute('data-v');
+      var k = box.getAttribute('data-seg'), fd = box.getAttribute('data-fdseg');
+      if (k) { FS[k] = (FS[k] === v) ? '' : v; }
+      else if (fd) {
+        var p = fd.split('.'), i = +p[0];
+        FS.drugs[i] = FS.drugs[i] || blankDrug();
+        FS.drugs[i][p[1]] = (FS.drugs[i][p[1]] === v) ? '' : v;
+        var sm = $('details[data-d="' + i + '"] summary');
+        if (sm) sm.textContent = drugTitle(i);
+      }
+      paintForm(); flushDraft(); return;
+    }
+  });
+  form.addEventListener('input', onFieldInput);
+  form.addEventListener('change', function(e){
+    if (e.target && e.target.id === 'att-input') { addAttachments(e.target.files); return; }
+    onFieldInput(e);
+    flushDraft();
+  });
+  form.addEventListener('click', function(e){
+    var del = e.target.closest('[data-attdel]');
+    if (del) { removeAttachment(del.getAttribute('data-attdel'), null); }
+  });
+  $('#btn-save').addEventListener('click', saveCase);
+  var pb = $('#btn-paste-case');
+  if (pb) pb.addEventListener('click', openPasteCase);
+}
+
+/* ============================== القائمة ============================= */
+var FILTER = {q:'', year:'', month:'', dept:''};
+
+function filtered(){
+  var q = FILTER.q.trim().toLowerCase();
+  return DB.cases.filter(function(c){
+    if (FILTER.year && String(c.reportDate||'').slice(0,4) !== FILTER.year) return false;
+    if (FILTER.month && monthKey(c.reportDate) !== FILTER.month) return false;
+    if (FILTER.dept && c.repDept !== FILTER.dept) return false;
+    if (q) {
+      var d0 = (c.drugs && c.drugs[0]) || {};
+      var hay = [d0.trade, c.id, d0.active, c.reactionEvent, d0.mah, c.repName, c.repDept, c.initials].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    var d = String(b.reportDate||'').localeCompare(String(a.reportDate||''));
+    if (d) return d;
+    return String(b.createdAt||'').localeCompare(String(a.createdAt||''));
+  });
+}
+
+function renderList(){
+  // فلاتر
+  var ys = {}, ms = {};
+  DB.cases.forEach(function(c){
+    var y = String(c.reportDate||'').slice(0,4);
+    var k = monthKey(c.reportDate);
+    if (y) ys[y] = 1;
+    if (k && (!FILTER.year || k.slice(0,4) === FILTER.year)) ms[k] = 1;
+  });
+  if (FILTER.month && !ms[FILTER.month]) FILTER.month = '';
+
+  var ysel = $('#flt-year');
+  var curY = FILTER.year;
+  ysel.innerHTML = '<option value="">كل السنين</option>' + Object.keys(ys).sort().reverse().map(function(y){
+    return '<option value="'+y+'"'+(y===curY?' selected':'')+'>'+esc(dg(y))+'</option>';
+  }).join('');
+
+  var msel = $('#flt-month');
+  var curM = FILTER.month;
+  msel.innerHTML = '<option value="">كل الشهور</option>' + Object.keys(ms).sort().reverse().map(function(k){
+    return '<option value="'+k+'"'+(k===curM?' selected':'')+'>'+esc(dg(monthLabel(k)))+'</option>';
+  }).join('');
+
+  var dsel = $('#flt-dept');
+  var curD = FILTER.dept;
+  dsel.innerHTML = '<option value="">كل الأقسام</option>' + DEPTS.map(function(d){
+    return '<option value="'+esc(d)+'"'+(d===curD?' selected':'')+'>'+esc(d)+'</option>';
+  }).join('');
+
+  $('#q').value = FILTER.q;
+
+  var rows = filtered();
+  $('#list-count').textContent = dg(rows.length);
+  var pending = rows.filter(function(c){ return !c.reported; }).length;
+  $('#list-sub').textContent = pending ? dg(pending) + ' ' + t('لسه ما اتبلغتش') : '';
+
+  var box = $('#list-rows');
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty"><div class="big">' + SVG.clip + '</div>' +
+      (DB.cases.length ? 'مفيش حالات مطابقة للفلتر.' : 'مفيش حالات لسه.<br>ابدأ بإضافة حالة.') + '</div>';
+    return;
+  }
+  box.innerHTML = rows.map(function(c){
+    var d0 = (c.drugs && c.drugs[0]) || {};
+    var sevClass = c.serious === 'جدي' ? 'sev3' : (c.serious ? 'sev1' : '');
+    var firstLine = String(c.reactionEvent||'').split('\n')[0];
+    return '<div class="caserow" data-id="'+esc(c.id)+'">' +
+      '<div class="cr-top"><span class="cr-drug">'+esc(d0.trade || '—')+'</span>' +
+        '<span class="cr-date">'+fmtDate(c.reportDate)+'</span></div>' +
+      '<div class="cr-react">'+esc(firstLine || '—')+'</div>' +
+      '<div class="cr-bot">' +
+        (c.serious ? '<span class="pill '+sevClass+'">'+esc(t(c.serious))+'</span>' : '') +
+        (c.repDept ? '<span class="pill">'+esc(c.repDept)+'</span>' : '') +
+        '<span class="pill '+(c.reported?'ok':'warn')+'">'+t(c.reported?'تم الإبلاغ':'لسه ما اتبلغش')+'</span>' +
+        '<span class="cr-code" dir="ltr">'+esc(c.id)+'</span>' +
+      '</div></div>';
+  }).join('');
+
+  $$('#list-rows .caserow').forEach(function(r){
+    r.addEventListener('click', function(){ go('#/case/' + r.getAttribute('data-id')); });
+  });
+}
+
+/* ============================== التفاصيل =========================== */
+function valueOf(c, f){
+  var v = c[f.k];
+  if (f.type === 'date') return v ? fmtDate(v) : '';
+  if (f.type === 'bool') return v ? t('نعم') : t('لا');
+  if (v === null || v === undefined || v === '') return '';
+  return t(String(v));
+}
+
+function drugRowsHTML(d){
+  var h = '';
+  DRUG_FIELDS.forEach(function(f){
+    var v = d[f.k];
+    if (!v) return;
+    if (f.type === 'date') v = fmtDate(v); else v = t(String(v));
+    h += '<div class="kv"><span class="k">' + esc(t(f.label)) + '</span><span class="v">' + esc(v) + '</span></div>';
+  });
+  return h;
+}
+
+function openDetail(id){
+  var c = DB.cases.filter(function(x){ return x.id === id; })[0];
+  if (!c) { go('#/list'); return; }
+  CUR = c;
+  $('#detail-title').firstChild.nodeValue = t('الحالة');
+  $('#detail-sub').textContent = c.id + ' · ' + fmtDate(c.reportDate);
+
+  var h = '';
+  h += '<div class="card"><h3>' + esc(((c.drugs||[])[0]||{}).trade || '—') + '</h3>' +
+    '<div class="kv"><span class="k">' + esc(t('رقم الحالة')) + '</span><span class="v" dir="ltr">' + esc(c.id) + '</span></div>' +
+    '<div class="kv"><span class="k">' + esc(t('تم الإبلاغ؟')) + '</span><span class="v">' +
+      '<span class="pill ' + (c.reported ? 'ok' : 'warn') + '">' + esc(t(c.reported ? 'تم الإبلاغ' : 'لسه ما اتبلغش')) + '</span></span></div>' +
+    '</div>';
+
+  TABS.forEach(function(tb){
+    if (tb.id === 'drugs') {
+      var ds = (c.drugs||[]).filter(function(d){ return d && (d.trade || d.active || d.mah); });
+      if (!ds.length) return;
+      h += '<div class="card"><h3>' + esc(t('الأدوية')) + '</h3>';
+      (c.drugs||[]).forEach(function(d, i){
+        if (!d || !(d.trade || d.active || d.mah)) return;
+        h += '<div class="dsum"><div class="dname">' + esc(t('دواء') + ' ' + dg(i+1) + (d.trade ? ' — ' + d.trade : '')) + '</div>' + drugRowsHTML(d) + '</div>';
+      });
+      h += '</div>';
+      return;
+    }
+    var fs = FIELDS.filter(function(f){ return f.sec === tb.id; });
+    var rows = '';
+    fs.forEach(function(f){
+      var v = valueOf(c, f);
+      if (!v) return;
+      rows += '<div class="kv"><span class="k">' + esc(t(f.label)) + '</span><span class="v">' + esc(v) + '</span></div>';
+    });
+    if (rows) h += '<div class="card"><h3>' + esc(t(tb.label)) + '</h3>' + rows + '</div>';
+  });
+
+  var ats = c.attachments || [];
+  if (ats.length) {
+    h += '<div class="card"><h3>' + esc(t('المرفقات')) + ' (' + dg(ats.length) + ')</h3>' +
+      '<div class="attlist">' + ats.map(function(a){ return attRowHTML(a, true); }).join('') + '</div>' +
+      '<button type="button" class="btn ghost sharebtn" id="btn-share-imgs">' + esc(t('ابعت الصور للمساعد')) + '</button></div>';
+  }
+  $('#detail-body').innerHTML = h;
+  applyLang();
+  $$('#detail-body [data-attopen]').forEach(function(el){
+    el.addEventListener('click', function(ev){
+      if (ev.target.closest('[data-attdel]')) return;
+      openAttachment(el.getAttribute('data-attopen'));
+    });
+  });
+  $$('#detail-body [data-attdel]').forEach(function(el){
+    el.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      removeAttachment(el.getAttribute('data-attdel'), c.id);
+    });
+  });
+  var sb = $('#btn-share-imgs');
+  if (sb) sb.addEventListener('click', function(){ shareCaseImages(c.id); });
+}
+
+// في المتصفح مفيش AndroidBridge — بنجرّب Web Share، ولو مش متاح بنقولها
+function shareViaBrowser(imgs){
+  if (!navigator.share || typeof File !== 'function') { toast(t('المشاركة شغالة في تطبيق الأندرويد بس')); return; }
+  var files = [];
+  var chain = Promise.resolve();
+  imgs.forEach(function(a){
+    chain = chain.then(function(){
+      return fdbGet(a.id).then(function(rec){
+        if (!rec || !rec.blob) return;
+        try { files.push(new File([rec.blob], a.name || 'image.jpg', {type: rec.blob.type || a.type || 'image/jpeg'})); } catch(e){}
+      }, function(){});
+    });
+  });
+  chain.then(function(){
+    if (!files.length) { toast(t('مش قادر أجهز الصور')); return; }
+    if (navigator.canShare && !navigator.canShare({files: files})) { toast(t('المشاركة شغالة في تطبيق الأندرويد بس')); return; }
+    navigator.share({files: files, title: t('صور الحالة')}).catch(function(){});
+  });
+}
+
+function shareCaseImages(id){
+  var c = DB.cases.filter(function(x){ return x.id === id; })[0];
+  if (!c) return;
+  var imgs = (c.attachments || []).filter(function(a){ return /^image\//.test(a.type || ''); });
+  if (!imgs.length) { toast(t('مفيش صور في الحالة دي')); return; }
+  if (!window.AndroidBridge || typeof window.AndroidBridge.shareImages !== 'function') {
+    shareViaBrowser(imgs);
+    return;
+  }
+  toast(t('بجهّز الصور...'));
+  var names = [];
+  var chain = Promise.resolve();
+  imgs.forEach(function(a){
+    chain = chain.then(function(){
+      return fdbGet(a.id).then(function(rec){
+        if (!rec || !rec.blob) return;
+        return blobToB64(rec.blob).then(function(b64){
+          var n = '';
+          try { n = window.AndroidBridge.stageShareImage(a.name || 'image.jpg', b64) || ''; } catch(e){ n = ''; }
+          if (n) names.push(n);
+        });
+      }, function(){});
+    });
+  });
+  chain.then(function(){
+    if (!names.length) { toast(t('مش قادر أجهز الصور')); return; }
+    try { window.AndroidBridge.shareImages(JSON.stringify(names)); }
+    catch(e){ toast(t('مش قادر أفتح المشاركة')); }
+  });
+}
+
+function reportText(c){
+  var L = [];
+  L.push(t('تقرير تفاعل دوائي مشتبه فيه (ADR)'));
+  L.push('────────────────────');
+  L.push(t('رقم الحالة') + ': ' + c.id);
+  TABS.forEach(function(tb){
+    if (tb.id === 'drugs') {
+      (c.drugs||[]).forEach(function(d, i){
+        if (!d || !(d.trade || d.active || d.mah)) return;
+        L.push('');
+        L.push(t('دواء') + ' ' + dg(i+1));
+        DRUG_FIELDS.forEach(function(f){
+          var v = d[f.k]; if (!v) return;
+          L.push(t(f.label) + ': ' + (f.type === 'date' ? fmtDate(v) : t(String(v))));
+        });
+      });
+      return;
+    }
+    FIELDS.filter(function(f){ return f.sec === tb.id; }).forEach(function(f){
+      var v = valueOf(c, f);
+      if (!v) return;
+      L.push(t(f.label) + ': ' + v);
+    });
+  });
+  return L.join('\n');
+}
+
+/* ===================== المرفقات (IndexedDB) ======================== */
+var FDB = null, FDB_BAD = false;
+
+function fdbOpen(){
+  return new Promise(function(res, rej){
+    if (FDB) return res(FDB);
+    if (FDB_BAD || !window.indexedDB) return rej(new Error('no-idb'));
+    var r;
+    try { r = indexedDB.open('adr-files', 1); } catch(e){ FDB_BAD = true; return rej(e); }
+    r.onupgradeneeded = function(e){
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', {keyPath:'id'});
+    };
+    r.onsuccess = function(e){ FDB = e.target.result; res(FDB); };
+    r.onerror = function(){ FDB_BAD = true; rej(r.error); };
+  });
+}
+function fdbPut(rec){
+  return fdbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('files','readwrite');
+      tx.objectStore('files').put(rec);
+      tx.oncomplete = function(){ res(rec); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function fdbGet(id){
+  return fdbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('files','readonly');
+      var rq = tx.objectStore('files').get(id);
+      rq.onsuccess = function(){ res(rq.result || null); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  });
+}
+function fdbDel(id){
+  return fdbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('files','readwrite');
+      tx.objectStore('files').delete(id);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+
+function fmtBytes(n){
+  n = +n || 0;
+  if (n < 1024) return dg(String(Math.round(n))) + ' ' + t('بايت');
+  if (n < 1048576) return dg(String(Math.round(n/1024))) + ' ' + t('ك.ب');
+  if (n < 1073741824) return dg((n/1048576).toFixed(1)) + ' ' + t('م.ب');
+  return dg((n/1073741824).toFixed(1)) + ' ' + t('ج.ب');
+}
+
+function storageInfo(){
+  return new Promise(function(res){
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function(e){ res({usage:e.usage||0, quota:e.quota||0}); }, function(){ res({usage:0, quota:0}); });
+    } else res({usage:0, quota:0});
+  });
+}
+
+function processFile(file){
+  return new Promise(function(res){
+    if (!/^image\//.test(file.type || '')) return res({blob:file, thumb:'', w:0, h:0});
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var sc = Math.min(1, 1600 / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w*sc)), ch = Math.max(1, Math.round(h*sc));
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+      var ts = Math.min(1, 200 / Math.max(cw, ch));
+      var tv = document.createElement('canvas');
+      tv.width = Math.max(1, Math.round(cw*ts)); tv.height = Math.max(1, Math.round(ch*ts));
+      tv.getContext('2d').drawImage(cv, 0, 0, tv.width, tv.height);
+      var thumb = '';
+      try { thumb = tv.toDataURL('image/jpeg', 0.7); } catch(e){}
+      cv.toBlob(function(b){
+        URL.revokeObjectURL(url);
+        res({blob: b || file, thumb: thumb, w: cw, h: ch});
+      }, 'image/jpeg', 0.82);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); res({blob:file, thumb:'', w:0, h:0}); };
+    img.src = url;
+  });
+}
+
+function addAttachments(files){
+  if (!FS) return;
+  var arr = Array.prototype.slice.call(files || []);
+  if (!arr.length) return;
+  FS.attachments = FS.attachments || [];
+  return storageInfo().then(function(si){
+    var used = si.usage || 0, quota = si.quota || 0;
+    var limit = quota ? quota * 0.9 : 0;
+    var added = 0, refused = 0;
+    var chain = Promise.resolve();
+    arr.forEach(function(f){
+      chain = chain.then(function(){
+        if (FS.attachments.length >= 12) { refused++; return; }
+        return processFile(f).then(function(out){
+          var blob = out.blob;
+          var size = blob.size || f.size || 0;
+          if (limit && (used + size) > limit) { refused++; return; }
+          var rec = {
+            id: 'att-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),
+            caseId: FS.id || 'draft',
+            name: f.name || t('ملف'),
+            type: blob.type || f.type || '',
+            size: size, w: out.w, h: out.h, thumb: out.thumb, blob: blob,
+            addedAt: new Date().toISOString()
+          };
+          return fdbPut(rec).then(function(){
+            used += size;
+            FS.attachments.push({id:rec.id, name:rec.name, type:rec.type, size:rec.size, w:rec.w, h:rec.h, thumb:rec.thumb, addedAt:rec.addedAt});
+            added++;
+          });
+        }, function(){ refused++; });
+      });
+    });
+    return chain.then(function(){
+      paintAttach();
+      flushDraft();
+      if (added) toast(t('اتضاف') + ' ' + dg(added) + ' ' + t('مرفق'));
+      if (refused) toast(t('المساحة مش كفاية — الملف مش هيتضاف'));
+    });
+  });
+}
+
+function attRowHTML(a, withDel){
+  return '<div class="attrow" data-attopen="' + esc(a.id) + '">' +
+    (a.thumb ? '<img class="atthumb" src="' + a.thumb + '" alt="">' : '<span class="atthumb">' + esc(t('ملف')) + '</span>') +
+    '<span class="atname" dir="auto">' + esc(a.name) + '</span>' +
+    '<span class="atsize">' + esc(fmtBytes(a.size)) + '</span>' +
+    (withDel ? '<button type="button" class="atx" data-attdel="' + esc(a.id) + '" aria-label="' + esc(t('شيل')) + '">×</button>' : '') +
+    '</div>';
+}
+
+function paintAttach(){
+  var box = $('#f-attach');
+  if (!box || !FS) return;
+  var list = FS.attachments || [];
+  var h = '<div class="card"><h3>' + esc(t('المرفقات')) + '</h3>';
+  h += '<div class="hint" style="margin-top:0">' + esc(t('صور الفورم أو التحاليل — بتتخزن على الجهاز بس.')) + '</div>';
+  if (list.length) h += '<div class="attlist">' + list.map(function(a){ return attRowHTML(a, true); }).join('') + '</div>';
+  h += '<div class="attfoot">' +
+       '<label class="btn ghost attbtn">' + esc(t('إرفاق صور أو ملفات')) +
+       '<input type="file" id="att-input" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" hidden></label>' +
+       '<span class="atuse" id="att-use">' + esc(t('بيتحسب المساحة...')) + '</span></div>';
+  h += '</div>';
+  box.innerHTML = h;
+  storageInfo().then(function(si){
+    var el = $('#att-use');
+    if (!el) return;
+    if (!si.quota) { el.textContent = t('المرفقات بتتخزن على الجهاز'); return; }
+    el.textContent = t('المستخدم') + ' ' + fmtBytes(si.usage) + ' ' + t('من') + ' ' + fmtBytes(si.quota);
+  });
+}
+
+function openAttachment(id){
+  fdbGet(id).then(function(rec){
+    if (!rec) { toast(t('الملف مش موجود')); return; }
+    var url = URL.createObjectURL(rec.blob);
+    if (/^image\//.test(rec.type || '')) {
+      $('#att-view-img').src = url;
+      $('#att-view-name').textContent = rec.name;
+      $('#att-view-dl').setAttribute('data-url', url);
+      $('#att-view-dl').setAttribute('data-name', rec.name);
+      openModal('scrim-att');
+    } else {
+      var a = document.createElement('a');
+      a.href = url; a.download = rec.name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 5000);
+      toast(t('بيتنزّل') + ' ' + rec.name);
+    }
+  }, function(){ toast(t('مش قادر أفتح الملف')); });
+}
+
+function removeAttachment(id, caseId){
+  confirmBox(t('شيل المرفق؟'), t('هيتشال من الحالة نهائيًا.'), function(){
+    fdbDel(id).then(function(){
+      if (caseId) {
+        var c = DB.cases.filter(function(x){ return x.id === caseId; })[0];
+        if (c) {
+          var arr = c.attachments || [];
+          var i = arr.map(function(a){ return a.id; }).indexOf(id);
+          if (i !== -1) arr.splice(i, 1);
+          c.attachments = arr;
+          saveDB();
+          openDetail(caseId);
+        }
+      } else if (FS) {
+        var a2 = FS.attachments || [];
+        var j = a2.map(function(a){ return a.id; }).indexOf(id);
+        if (j !== -1) a2.splice(j, 1);
+        FS.attachments = a2;
+        paintAttach();
+        flushDraft();
+      }
+      toast(t('اتشال المرفق'));
+    });
+  });
+}
+
+function blobToB64(blob){
+  return new Promise(function(res){
+    try {
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = function(){ res(''); };
+      fr.readAsDataURL(blob);
+    } catch(e){ res(''); }
+  });
+}
+
+function buildJSONFull(){
+  var base = {
+    app: 'adr-log',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    hospital: CFG.hospital || '',
+    count: DB.cases.length,
+    seq: DB.seq,
+    cases: JSON.parse(JSON.stringify(DB.cases)),
+    monthly: MON
+  };
+  var jobs = [];
+  (base.cases || []).forEach(function(c){
+    (c.attachments || []).forEach(function(a){
+      jobs.push(fdbGet(a.id).then(function(rec){
+        if (!rec || !rec.blob) return;
+        return blobToB64(rec.blob).then(function(b64){ a.data = b64; a.dataType = rec.type || ''; });
+      }, function(){}));
+    });
+  });
+  return Promise.all(jobs).then(function(){ return JSON.stringify(base, null, 2); });
+}
+
+/* ============================ لزق حالة ============================= */
+function normLbl(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[()\[\]«»"'.,،:：\-–]/g,' ')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+
+var PCASE_MAP = null;
+function pcaseMap(){
+  if (PCASE_MAP) return PCASE_MAP;
+  var m = {};
+  function add(lbl, def){
+    var k = normLbl(lbl);
+    if (k && !m[k]) m[k] = def;
+  }
+  FIELDS.forEach(function(f){
+    var def = {k:f.k, type:f.type, opts:fopts(f), label:f.label};
+    add(f.label, def);
+    if (EN[f.label]) add(EN[f.label], def);
+  });
+  DRUG_FIELDS.forEach(function(f){
+    var def = {drug:true, k:f.k, type:f.type, opts:fopts(f), label:f.label};
+    add(f.label, def);
+    if (EN[f.label]) add(EN[f.label], def);
+  });
+  PCASE_MAP = m;
+  return m;
+}
+
+function parsePasteCase(text){
+  var map = pcaseMap();
+  var res = {vals:{}, drugs:[{},{},{}], unknown:[], bad:[], count:0};
+  var di = 0, blockHasDrug = false;
+  String(text||'').split(/\r?\n/).forEach(function(raw){
+    var line = raw.trim();
+    if (!line) { if (blockHasDrug) { di = Math.min(2, di + 1); blockHasDrug = false; } return; }
+    var m = line.match(/^(.{1,70}?)\s*[:：]\s*(.*)$/);
+    if (!m) { res.unknown.push(line); return; }
+    var def = map[normLbl(m[1])];
+    var val = m[2].trim();
+    if (!def) { res.unknown.push(line); return; }
+    if (val === '') return;
+    if (def.opts && def.opts.length) {
+      var hit = null;
+      def.opts.forEach(function(o){
+        if (normLbl(o) === normLbl(val) || (EN[o] && normLbl(EN[o]) === normLbl(val))) hit = o;
+      });
+      if (!hit) { res.bad.push({label:def.label, val:val}); return; }
+      val = hit;
+    } else if (def.type === 'date') {
+      var iso = '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(val)) iso = val;
+      else {
+        var dm = val.replace(/[^\d\/\.\-]/g,'').split(/[\/\.\-]/);
+        if (dm.length === 3 && dm[0] && dm[1] && dm[2]) {
+          var y = dm[2].length === 4 ? dm[2] : (dm[0].length === 4 ? dm[0] : '');
+          var d = dm[2].length === 4 ? dm[0] : dm[1];
+          var mo = dm[2].length === 4 ? dm[1] : dm[0];
+          if (y) iso = y + '-' + ('0'+mo).slice(-2) + '-' + ('0'+d).slice(-2);
+        }
+      }
+      if (!iso) { res.bad.push({label:def.label, val:val}); return; }
+      val = iso;
+    } else if (def.type === 'bool') {
+      var nv = normLbl(val);
+      if (['نعم','yes','true','1','تم'].indexOf(nv) !== -1) val = true;
+      else if (['لا','no','false','0','لسه'].indexOf(nv) !== -1) val = false;
+      else { res.bad.push({label:def.label, val:m[2].trim()}); return; }
+    }
+    if (def.drug) {
+      if (blockHasDrug && res.drugs[di][def.k] !== undefined && di < 2) di++;   // نفس الخانة اتكررت = دواء جديد
+      res.drugs[di][def.k] = val;
+      blockHasDrug = true;
+    }
+    else res.vals[def.k] = val;
+    res.count++;
+  });
+  return res;
+}
+
+function pcaseRender(res){
+  var h = '';
+  var rows = '';
+  FIELDS.forEach(function(f){
+    var v = res.vals[f.k];
+    if (v === undefined || v === '') return;
+    var sv = (f.type === 'date') ? fmtDate(v) : t(String(v));
+    rows += '<div class="imp-row"><span class="k">' + esc(t(f.label)) + '</span><span class="v">' + esc(sv) + '</span></div>';
+  });
+  if (rows) h += '<div class="imp-sec">' + esc(t('حقول الحالة')) + '</div>' + rows;
+  res.drugs.forEach(function(d, i){
+    var ks = Object.keys(d).filter(function(k){ return d[k] !== '' && d[k] !== undefined; });
+    if (!ks.length) return;
+    h += '<div class="imp-sec">' + esc(t('دواء') + ' ' + dg(i+1)) + '</div>';
+    ks.forEach(function(k){
+      var f = DRUG_FIELDS.filter(function(x){ return x.k === k; })[0] || {label:k, type:'text'};
+      var v = (f.type === 'date') ? fmtDate(d[k]) : t(String(d[k]));
+      h += '<div class="imp-row"><span class="k">' + esc(t(f.label)) + '</span><span class="v">' + esc(v) + '</span></div>';
+    });
+  });
+  if (res.unknown.length) {
+    h += '<div class="imp-sec warn">' + esc(t('سطور مش مفهومة — هتتحط في سرد الحالة أو ملاحظاتي')) + '</div>' +
+      res.unknown.map(function(l){ return '<div class="imp-row bad"><span class="k" dir="auto">' + esc(l) + '</span></div>'; }).join('');
+  }
+  if (res.bad.length) {
+    h += '<div class="imp-sec bad">' + esc(t('قيم مش من الاختيارات')) + '</div>' +
+      res.bad.map(function(b){ return '<div class="imp-row bad"><span class="k">' + esc(t(b.label)) + '</span><span class="v" dir="auto">' + esc(b.val) + '</span></div>'; }).join('');
+  }
+  $('#pcase-preview').innerHTML = h || '<div class="hint">' + esc(t('مفيش حاجة اتقرأت.')) + '</div>';
+  var err = $('#pcase-err');
+  err.textContent = (res.bad.length ? t('فيه قيم مش من الاختيارات — صلّحها الأول') : (res.unknown.length ? t('فيه سطور مش مفهومة — هتتحط في سرد الحالة أو ملاحظاتي') : ''));
+  err.classList.toggle('on', !!res.bad.length);
+  return res;
+}
+
+function openPasteCase(){
+  if (!FS) return;
+  $('#pcase-box').value = '';
+  $('#pcase-preview').innerHTML = '';
+  $('#pcase-err').textContent = '';
+  $('#pcase-err').classList.remove('on');
+  openModal('scrim-pcase');
+}
+
+function applyPasteCase(){
+  if (!FS) return;
+  var res = parsePasteCase($('#pcase-box').value);
+  pcaseRender(res);
+  if (res.bad.length) { toast(t('فيه قيم مش من الاختيارات')); return; }
+  if (!res.count && !res.unknown.length) { toast(t('مفيش حاجة اتقرأت')); return; }
+  Object.keys(res.vals).forEach(function(k){ FS[k] = res.vals[k]; });
+  if (res.unknown.length) {
+    var extra = res.unknown.join('\n');
+    if (!String(FS.caseNarrative || '').trim()) FS.caseNarrative = extra;
+    else FS.notes = (String(FS.notes || '').trim() ? FS.notes.replace(/\s+$/, '') + '\n' : '') + extra;
+  }
+  res.drugs.forEach(function(d, i){
+    FS.drugs = FS.drugs || [blankDrug(), blankDrug(), blankDrug()];
+    FS.drugs[i] = FS.drugs[i] || blankDrug();
+    Object.keys(d).forEach(function(k){ FS.drugs[i][k] = d[k]; });
+  });
+  buildForm();
+  paintForm();
+  flushDraft();
+  closeModal('scrim-pcase');
+  toast(t('اتلزق') + ' ' + dg(res.count) + ' ' + t('خانة'));
+}
+
+/* ============================= الإحصائيات ========================== */
+function countBy(arr, keyFn){
+  var m = {};
+  arr.forEach(function(c){
+    var k = keyFn(c);
+    if (!k) return;
+    m[k] = (m[k] || 0) + 1;
+  });
+  return Object.keys(m).map(function(k){ return {k:k, n:m[k]}; })
+    .sort(function(a,b){ return b.n - a.n || String(a.k).localeCompare(String(b.k)); });
+}
+
+function reactionsOf(c){
+  if (c.chips && c.chips.length) return c.chips;
+  var txt = String(c.reactionEvent || '');
+  return QUICK.filter(function(q){ return txt.indexOf(q) !== -1; });
+}
+
+function barRow(label, n, max, cls){
+  var w = (n > 0 && max) ? Math.max(6, Math.round(n / max * 100)) : 0;
+  return '<div class="bar ' + (cls||'') + '"><span class="bl">' + esc(label) + '</span>' +
+    '<span class="bt"><i style="width:' + w + '%"></i></span>' +
+    '<span class="bn">' + dg(n) + '</span></div>';
+}
+
+function renderStats(){
+  var all = DB.cases;
+  $('#stats-sub').textContent = dg(all.length) + ' حالة';
+
+  if (!all.length) {
+    $('#stats-body').innerHTML = '<div class="empty"><div class="big">' + SVG.chart + '</div>مفيش بيانات لسه.<br>ضيف حالات وبعدين شوف الإحصائيات.</div>';
+    return;
+  }
+
+  var pending = all.filter(function(c){ return !c.reported; }).length;
+  var severe = all.filter(function(c){ return c.serious === 'جدي'; }).length;
+
+  var h = '<div class="bignum">';
+  h += '<div class="b"><div class="n">' + dg(all.length) + '</div><div class="l">عدد الحالات</div></div>';
+  h += '<div class="b"><div class="n" style="color:#F5C451">' + dg(pending) + '</div><div class="l">لسه ما اتبلغتش</div></div>';
+  h += '<div class="b"><div class="n" style="color:#F97362">' + dg(severe) + '</div><div class="l">حالات جدية</div></div>';
+  h += '<div class="b"><div class="n">' + dg(countBy(all, function(c){ return c.dept; }).length) + '</div><div class="l">أقسام مختلفة</div></div>';
+  h += '</div>';
+
+  // حسب السنة
+  var byYear = countBy(all, function(c){ return String(c.reportDate||'').slice(0,4); })
+    .sort(function(a,b){ return b.k.localeCompare(a.k); });
+  var yMax = byYear.length ? Math.max.apply(null, byYear.map(function(x){ return x.n; })) : 0;
+  h += '<div class="card"><h3>عدد الحالات حسب السنة</h3>';
+  if (!byYear.length) h += '<div class="note">مفيش بيانات.</div>';
+  byYear.forEach(function(d){
+    var w = (d.n > 0 && yMax) ? Math.max(6, Math.round(d.n / yMax * 100)) : 0;
+    h += '<div class="bar b clickable" data-y="' + esc(d.k) + '" data-m="">' +
+      '<span class="bl">' + esc(dg(d.k)) + '</span>' +
+      '<span class="bt"><i style="width:' + w + '%"></i></span>' +
+      '<span class="bn">' + dg(d.n) + '</span></div>';
+  });
+  h += '</div>';
+
+  // حسب الشهر
+  var byMonth = countBy(all, function(c){ return monthKey(c.reportDate); })
+    .sort(function(a,b){ return b.k.localeCompare(a.k); });
+  var mMax = byMonth.length ? Math.max.apply(null, byMonth.map(function(x){ return x.n; })) : 0;
+  h += '<div class="card"><h3>عدد الحالات حسب الشهر</h3>';
+  if (!byMonth.length) h += '<div class="note">مفيش بيانات.</div>';
+  byMonth.slice(0, 12).forEach(function(d){
+    var w = (d.n > 0 && mMax) ? Math.max(6, Math.round(d.n / mMax * 100)) : 0;
+    h += '<div class="bar b clickable" data-y="' + esc(String(d.k).slice(0,4)) + '" data-m="' + esc(d.k) + '">' +
+      '<span class="bl">' + esc(dg(monthLabel(d.k))) + '</span>' +
+      '<span class="bt"><i style="width:' + w + '%"></i></span>' +
+      '<span class="bn">' + dg(d.n) + '</span>' +
+      '<span class="chev">‹</span></div>';
+  });
+  if (byMonth.length > 12) h += '<div class="hint">ظاهر آخر ١٢ شهر — الباقي في القائمة بالفلتر.</div>';
+  h += '<div class="hint" style="margin-top:8px">اضغط على أي شهر أو سنة تشوف حالاتها في القائمة.</div>';
+  h += '</div>';
+
+  // الأدوية
+  var drugs = countBy(all, function(c){ var d0 = (c.drugs||[])[0]; return d0 ? String(d0.trade || '').trim() : ''; }).slice(0, 8);
+  h += '<div class="card"><h3>الأكثر تكرارًا — الدواء</h3>';
+  if (!drugs.length) h += '<div class="note">مفيش بيانات.</div>';
+  else drugs.forEach(function(d){ h += barRow(d.k, d.n, drugs[0].n, 'b'); });
+  h += '</div>';
+
+  // التفاعلات
+  var rmap = {};
+  all.forEach(function(c){ reactionsOf(c).forEach(function(r){ rmap[r] = (rmap[r]||0)+1; }); });
+  var reacts = Object.keys(rmap).map(function(k){ return {k:k, n:rmap[k]}; }).sort(function(a,b){ return b.n-a.n || a.k.localeCompare(b.k); }).slice(0,8);
+  h += '<div class="card"><h3>الأكثر تكرارًا — التفاعل</h3>';
+  if (!reacts.length) h += '<div class="note">مفيش تفاعلات مسجلة.</div>';
+  else reacts.forEach(function(d){ h += barRow(d.k, d.n, reacts[0].n, 'b'); });
+  h += '</div>';
+
+  // الشدة
+  var sers = countBy(all, function(c){ return c.serious; });
+  var serMax = sers.length ? sers[0].n : 0;
+  h += '<div class="card"><h3>جدي / غير جدي</h3>';
+  SERIOUSC.forEach(function(s){
+    var n = (sers.filter(function(x){ return x.k === s; })[0] || {n:0}).n;
+    h += barRow(s, n, serMax, s === 'جدي' ? 's3' : 's1');
+  });
+  h += '</div>';
+  var degs = countBy(all, function(c){ return c.degree; });
+  var degMax = degs.length ? degs[0].n : 0;
+  h += '<div class="card"><h3>درجة الجدية</h3>';
+  if (!degs.length) h += '<div class="note">مفيش بيانات.</div>';
+  else degs.forEach(function(d){ h += barRow(d.k, d.n, degMax, 's3'); });
+  h += '</div>';
+
+  // الأقسام
+  var deps = countBy(all, function(c){ return c.repDept; });
+  h += '<div class="card"><h3>توزيع الأقسام</h3>';
+  if (!deps.length) h += '<div class="note">مفيش بيانات.</div>';
+  else deps.forEach(function(d){ h += barRow(d.k, d.n, deps[0].n, ''); });
+  h += '</div>';
+
+  $('#stats-body').innerHTML = h;
+  applyLang();
+  $$('#stats-body .bar[data-m]').forEach(function(el){
+    el.addEventListener('click', function(){
+      FILTER.year = el.getAttribute('data-y') || '';
+      FILTER.month = el.getAttribute('data-m') || '';
+      go('#/list');
+    });
+  });
+}
+
+/* ============================== التصدير ============================ */
+function csvCell(v){
+  var s = (v === null || v === undefined) ? '' : String(v);
+  s = s.replace(/"/g, '""');
+  if (/[",\r\n]/.test(s)) s = '"' + s + '"';
+  return s;
+}
+
+function buildCSV(){
+  var head = ['رقم الحالة','تاريخ التسجيل'];
+  FIELDS.forEach(function(f){ head.push(f.label); });
+  for (var di = 0; di < 3; di++) DRUG_FIELDS.forEach(function(f){ head.push('دواء ' + (di+1) + ' - ' + f.label); });
+  var lines = [head.map(csvCell).join(',')];
+  DB.cases.slice().sort(function(a,b){ return String(a.reportDate||'').localeCompare(String(b.reportDate||'')); })
+    .forEach(function(c){
+      var row = [c.id, String(c.createdAt||'').slice(0,10)];
+      FIELDS.forEach(function(f){
+        var v = c[f.k];
+        if (v === null || v === undefined) v = '';
+        row.push(String(v));
+      });
+      for (var i = 0; i < 3; i++) {
+        var d = (c.drugs||[])[i] || {};
+        DRUG_FIELDS.forEach(function(f){ row.push(String(d[f.k] === undefined || d[f.k] === null ? '' : d[f.k])); });
+      }
+      lines.push(row.map(csvCell).join(','));
+    });
+  return '\uFEFF' + lines.join('\r\n');
+}
+
+function buildJSON(){
+  return JSON.stringify({
+    app: 'adr-log',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    hospital: CFG.hospital || '',
+    count: DB.cases.length,
+    seq: DB.seq,
+    cases: DB.cases,
+    monthly: MON
+  }, null, 2);
+}
+
+function saveFile(name, content, mime){
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(name, content);
+      toast('اتحفظ في مجلد التنزيلات');
+      return;
+    }
+  } catch(e){}
+  try {
+    var blob = new Blob([content], {type: (mime || 'text/plain') + ';charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
+    toast('جاري تنزيل ' + name);
+  } catch(e){
+    toast('التنزيل مش شغال هنا — استخدم «نسخ» بدل التنزيل');
+  }
+}
+
+function doImport(text){
+  var data;
+  try { data = JSON.parse(text); } catch(e){ toast('الملف مش نسخة صحيحة'); return; }
+  var list = Array.isArray(data) ? data : (data && data.cases);
+  if (!list || !list.length) { toast('مفيش حالات في الملف'); return; }
+
+  var have = {};
+  DB.cases.forEach(function(c){ have[c.id] = 1; });
+  var added = 0, skipped = 0;
+  list.forEach(function(c){
+    if (!c || !c.id) { skipped++; return; }
+    if (have[c.id]) { skipped++; return; }
+    DB.cases.push(migrateCase(c));
+    have[c.id] = 1;
+    added++;
+  });
+  // إعادة حساب الترقيم
+  DB.seq = DB.seq || {};
+  DB.cases.forEach(function(c){
+    var m = /^ADR-(\d{4})-(\d+)$/.exec(String(c.id));
+    if (m) {
+      var y = m[1], n = +m[2];
+      if (!DB.seq[y] || DB.seq[y] < n) DB.seq[y] = n;
+    }
+  });
+  if (data && data.monthly && data.monthly.length) {
+    var mhave = {};
+    MON.forEach(function(r){ mhave[r.id] = 1; });
+    data.monthly.forEach(function(r){ if (r && r.id && !mhave[r.id]) { MON.push(r); mhave[r.id] = 1; } });
+    lsSet(MON_KEY, MON);
+  }
+  if (data && data.hospital && !CFG.hospital) { CFG.hospital = data.hospital; saveCFG(); }
+  saveDB();
+  render();
+  toast('اتضاف ' + dg(added) + ' حالة' + (skipped ? ' · اتخطى ' + dg(skipped) : ''));
+  $('#import-info').textContent = 'آخر استيراد: ' + dg(added) + ' حالة جديدة، ' + dg(skipped) + ' متخطية.';
+}
+
+function renderExport(){
+  $('#set-hospital').value = CFG.hospital || '';
+  var fn = $('#set-focal-name'), fp = $('#set-focal-phone'), fe = $('#set-focal-email');
+  if (fn) fn.value = CFG.focalName || '';
+  if (fp) fp.value = CFG.focalPhone || '';
+  if (fe) fe.value = CFG.focalEmail || '';
+  $('#sw-digits').classList.toggle('on', !!CFG.arabicDigits);
+  $('#sw-digits').setAttribute('aria-checked', CFG.arabicDigits ? 'true' : 'false');
+}
+
+function copyText(txt){
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+      window.AndroidBridge.copyText(txt);
+      return;
+    }
+  } catch(e){}
+  var done = function(){ toast('اتنسخ — جاهز للصق'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = $('#report-text');
+    ta.value = txt; ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    try { document.execCommand('copy'); done(); } catch(e){ toast('علّم النص وانسخه يدوي'); }
+    ta.setAttribute('readonly','readonly');
+  }
+}
+
+
+/* ====================== التقرير الشهري (نموذج Monthly statistics) ====================== */
+var MON_KEY = 'adr.monthly.v1';
+var MON = [];
+var MF = null;
+
+var HOSPITALS = ['مستشفي العامرية العام','مستشفى جمال حمادة المركزي','مستشفى أبوقير العام','مستشفي صدر المعموره','مستشفى صدر كوم الشقافة','مستشفي برج العرب المركزي','م.المحافظة للولادة(دار اسماعيل)','مستشفي فوزي معاذ اطفال','م. اطفال الانفوشى','مستشفى اطفال الرمل','مستشفى رأس التين العام','مستشفى الحميات والجهاز الهضمي والكبد بالإسكندرية','مستشفى الجمهورية العام الأسكندرية','مستشفي الرمد العام','مستشفي الرمل العام','إدارة برج العرب الطبية','منطقة شرق الطبية','منطقة المنتزة الطبية','ادارة غرب الطبية','منطقة وسط الطبية','منطقه العامريه الطبيه','منطقة العجمي','منطقة الجمرك','مركز أبحاث الأسنان'];
+
+var FORM_MONTHS = ['January 2026','February 2026','March 2026','April 2026','May 2026','June 2026','July 2026','August 2026','September 2026','October 2026','November 2026','December 2026'];
+
+/* نفس أسئلة النموذج بنفس الترتيب ونفس الصياغة */
+var MQ = [
+  {id:'hosp',  type:'select', label:'المستشفى - المنطقة', opts:HOSPITALS},
+  {id:'month', type:'select', label:'Statistics concerning month', opts:FORM_MONTHS},
+  {id:'q1',  type:'num', label:'Number of total valid submitted Reports', ar:'إجمالي التقارير السليمة المرسلة'},
+  {id:'q2',  type:'num', label:'Number of valid Serious', ar:'سليمة وجدية'},
+  {id:'q3',  type:'num', label:'Number of valid Non-Serious', ar:'سليمة وغير جدية'},
+  {id:'q4',  type:'num', label:'Number of reports in the specified timeline', ar:'تقارير في المدة المحددة'},
+  {id:'q5',  type:'num', label:'Number of serious reports in the specified timeline (7 days)', ar:'جدية في ٧ أيام'},
+  {id:'q6',  type:'num', label:'Number of non-serious reports in the specified timeline (30 days)', ar:'غير جدية في ٣٠ يوم'},
+  {id:'q7',  type:'num', label:'Number of total invalid submitted Reports', ar:'إجمالي التقارير غير السليمة'},
+  {id:'q8',  type:'num', label:'Number of invalid Serious', ar:'غير سليمة وجدية'},
+  {id:'q9',  type:'num', label:'Number of invalid Non-Serious', ar:'غير سليمة وغير جدية'},
+  {id:'q10', type:'num', label:'Number of White card (quality) Reports', ar:'كارت أبيض (جودة)'},
+  {id:'q11', type:'num', label:'Number of pink card (quality) Reports', ar:'كارت وردي (جودة)'},
+  {id:'q12', type:'num', label:'Number of medication errors type A&B', ar:'أخطاء دوائية نوع A و B'},
+  {id:'q13', type:'num', label:'Number of Drug information safety-related request', ar:'استفسارات دوائية متعلقة بالأمان'},
+  {id:'q14', type:'para', label:'Patterns - Trends of recurring problems (Causes - Probability of prevention)', ar:'الأنماط والاتجاهات — الأسباب واحتمالية المنع'},
+  {id:'q15', type:'num', label:'عدد المتدربين من فئة الأطباء البشري', ar:'تدريب — أطباء'},
+  {id:'q16', type:'num', label:'عدد المتدربين  فئة الصيادلة', ar:'تدريب — صيادلة'},
+  {id:'q17', type:'num', label:'عدد المتدربين من فئة التمريض', ar:'تدريب — تمريض'},
+  {id:'q18', type:'num', label:'عدد المتدربين من باقي الفئات من الفريق الطبي', ar:'تدريب — باقي الفريق الطبي'},
+  {id:'q19', type:'num', label:'عدد المتدربين من باقي الفئات من غير الفريق الطبي', ar:'تدريب — من غير الفريق الطبي'},
+  {id:'q20', type:'num', label:'عدد الفلايز و النيوزليترز و المنشورات التوعوية التي تم عملها', ar:'منشورات توعوية'}
+];
+
+function hasLatin(s){ return /[A-Za-z]/.test(String(s)); }
+
+function blankMonthly(){
+  var o = {id:'', hosp:'', month:'', values:{}, updatedAt:''};
+  MQ.forEach(function(q){ if (q.type !== 'select') o.values[q.id] = ''; });
+  return o;
+}
+
+function buildMonthly(){
+  var head = $('#m-head'), box = $('#m-fields');
+  var hh = '', h = '';
+  MQ.forEach(function(q, i){
+    var n = dg(i + 1);
+    var isLat = hasLatin(q.label);
+    var lab = isLat ? esc(q.label) : ('<span>' + esc(q.label) + '</span>');
+    var gloss = (q.ar && CFG.lang !== 'en') ? '<div class="hint" style="margin:-2px 0 8px">' + esc(q.ar) + '</div>' : '';
+    var L = function(id){ return '<label for="mq-' + id + '"' + (isLat ? ' dir="ltr" style="text-align:start;display:block"' : '') + '>'; };
+    if (q.type === 'select') {
+      hh += '<div class="field">' + L(q.id) + n + '. ' + lab + ' *</label>' +
+        '<select id="mq-' + q.id + '" data-mf="' + q.id + '"><option value="">' + esc(t('اختر')) + '</option>' +
+        q.opts.map(function(o){ return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') +
+        '</select><div class="err" data-merr="' + q.id + '">' + esc(t('مطلوب')) + '</div></div>';
+    } else if (q.type === 'para') {
+      h += '<div class="field">' + L(q.id) + n + '. ' + lab + '</label>' + gloss +
+        '<textarea id="mq-' + q.id + '" data-mf="' + q.id + '" placeholder="' + esc(t('اكتب الأنماط والأسباب...')) + '"></textarea></div>';
+    } else {
+      h += '<div class="field">' + L(q.id) + n + '. ' + lab +
+        '<span class="autotag" data-tag="' + q.id + '" hidden>' + esc(t('من السجل')) + '</span></label>' + gloss +
+        '<input id="mq-' + q.id + '" data-mf="' + q.id + '" type="text" inputmode="numeric" placeholder="٠">' +
+        '<div class="err" data-merr="' + q.id + '">' + esc(t('لازم رقم')) + '</div></div>';
+    }
+  });
+  hh += '<div class="btnrow" style="margin-top:2px"><button class="btn primary" id="m-fill">' + esc(t('املأ من السجل')) + '</button></div>' +
+    '<div class="hint" style="margin-top:8px">' + esc(t('بيملا الأرقام اللي السجل يعرفها بس، والباقي بتكتبه بنفسك.')) + '</div>';
+  head.innerHTML = hh;
+  box.innerHTML = h;
+}
+
+function paintMonthly(){
+  if (!MF) return;
+  MQ.forEach(function(q){
+    var el = document.getElementById('mq-' + q.id);
+    if (!el) return;
+    el.value = (q.type === 'select') ? (MF[q.id] || '') : (MF.values[q.id] || '');
+    var tag = document.querySelector('[data-tag="' + q.id + '"]');
+    if (tag) {
+      var on = !!(MF.auto && MF.auto[q.id]);
+      tag.hidden = !on;
+      if (on) tag.textContent = t(MF.autoSrc === 'form' ? 'من الفورم' : 'من السجل');
+    }
+  });
+}
+
+function readMonthly(){
+  if (!MF) MF = blankMonthly();
+  MQ.forEach(function(q){
+    var el = document.getElementById('mq-' + q.id);
+    if (!el) return;
+    if (q.type === 'select') MF[q.id] = el.value;
+    else if (q.type === 'para') MF.values[q.id] = el.value;
+    else {
+      var v = undg(el.value).replace(/[^0-9]/g, '');
+      MF.values[q.id] = v;
+    }
+  });
+}
+
+function validateMonthly(){
+  var errs = [];
+  MQ.forEach(function(q){
+    if (q.type === 'select' && !MF[q.id]) errs.push(q.id);
+  });
+  return errs;
+}
+
+function saveMonthly(){
+  readMonthly();
+  MQ.forEach(function(q){ if (q.type === 'num' && (MF.values[q.id] === '' || MF.values[q.id] === undefined)) MF.values[q.id] = '0'; });
+  var errs = validateMonthly();
+  MQ.forEach(function(q){
+    var e = document.querySelector('[data-merr="' + q.id + '"]');
+    if (e) e.classList.toggle('on', errs.indexOf(q.id) !== -1);
+    var el = document.getElementById('mq-' + q.id);
+    if (el) el.classList.toggle('bad', errs.indexOf(q.id) !== -1);
+  });
+  if (errs.length) { toast(t('اختار المستشفى والشهر')); return; }
+
+  MF.id = MF.hosp + '|' + MF.month;
+  MF.updatedAt = new Date().toISOString();
+  var i = MON.map(function(x){ return x.id; }).indexOf(MF.id);
+  var rec = JSON.parse(JSON.stringify(MF));
+  if (i === -1) MON.unshift(rec); else MON[i] = rec;
+  lsSet(MON_KEY, MON);
+  toast(t('اتحفظ تقرير') + ' ' + MF.month);
+  renderMonthlyList();
+}
+
+function renderMonthlyList(){
+  var box = $('#m-list');
+  if (!box) return;
+  if (!MON.length) { box.innerHTML = '<div class="note">مفيش تقارير محفوظة لسه.</div>'; return; }
+  var sorted = MON.slice().sort(function(a,b){
+    var ia = FORM_MONTHS.indexOf(a.month), ib = FORM_MONTHS.indexOf(b.month);
+    if (ia !== ib) return ib - ia;
+    return String(a.hosp).localeCompare(String(b.hosp));
+  });
+  box.innerHTML = sorted.map(function(r){
+    var filled = MQ.filter(function(q){ return q.type !== 'select'; }).length;
+    return '<div class="caserow" data-mid="' + esc(r.id) + '">' +
+      '<div class="cr-top"><span class="cr-drug">' + esc(r.month) + '</span>' +
+      '<span class="cr-date">' + esc(String(r.updatedAt||'').slice(0,10)) + '</span></div>' +
+      '<div class="cr-react">' + esc(r.hosp) + '</div>' +
+      '<div class="cr-bot"><span class="pill ok">محفوظ</span>' +
+      '<span class="pill">' + dg(r.values['q1'] || 0) + ' تقرير سليم</span></div></div>';
+  }).join('');
+  $$('#m-list .caserow').forEach(function(el){
+    el.addEventListener('click', function(){
+      var id = el.getAttribute('data-mid');
+      var rec = MON.filter(function(x){ return x.id === id; })[0];
+      if (!rec) return;
+      MF = JSON.parse(JSON.stringify(rec));
+      paintMonthly();
+      window.scrollTo({top:0, behavior:'smooth'});
+      toast(t('فتحت تقرير') + ' ' + rec.month);
+    });
+  });
+}
+
+function monthlyText(){
+  readMonthly();
+  var L = [];
+  MQ.forEach(function(q){
+    var v;
+    if (q.type === 'select') v = MF[q.id] || '';
+    else if (q.type === 'para') v = MF.values[q.id] || '';
+    else {
+      var n = MF.values[q.id];
+      v = (n === '' || n === undefined || n === null) ? '0' : String(n);
+    }
+    L.push(String(v));
+  });
+  return L.join('\n');
+}
+
+var MONTH_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function formMonthKey(s){
+  var m = /^([A-Za-z]+)\s+(\d{4})$/.exec(String(s || '').trim());
+  if (!m) return '';
+  var i = MONTH_EN.indexOf(m[1]);
+  return i < 0 ? '' : (m[2] + '-' + ('0' + (i + 1)).slice(-2));
+}
+
+function normTxt(s){
+  return String(s || '').replace(/[\u064B-\u0652]/g, '').replace(/[إأآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+}
+
+function autoMonthly(){
+  var mk = formMonthKey(MF.month);
+  if (!MF.hosp || !mk) return null;
+  var nh = normTxt(MF.hosp);
+  var cs = DB.cases.filter(function(c){
+    var h = normTxt(c.hospital);
+    if (!h) return false;
+    if (!(h === nh || h.indexOf(nh) !== -1 || nh.indexOf(h) !== -1)) return false;
+    return monthKey(c.reportDate) === mk;
+  });
+  var submitted = cs.filter(function(c){ return !!c.reported; });
+  var valid = submitted.filter(function(c){ return (c.validity || 'صالح') === 'صالح'; });
+  var invalid = submitted.filter(function(c){ return c.validity === 'غير صالح'; });
+  function serious(c){ return c.serious ? (c.serious === 'جدي') : (c.severity === 'شديد' || c.severity === 'مميت'); }
+  function days(c){
+    if (!c.submittedDate || !c.reportDate) return null;
+    var d = (Date.parse(c.submittedDate) - Date.parse(c.reportDate)) / 86400000;
+    return isNaN(d) ? null : Math.round(d);
+  }
+  function inTime(c){
+    var d = days(c);
+    if (d === null || d < 0) return false;
+    return serious(c) ? d <= 7 : d <= 30;
+  }
+  return {
+    q1: valid.length,
+    q2: valid.filter(serious).length,
+    q3: valid.filter(function(c){ return !serious(c); }).length,
+    q4: valid.filter(inTime).length,
+    q5: valid.filter(function(c){ return serious(c) && inTime(c); }).length,
+    q6: valid.filter(function(c){ return !serious(c) && inTime(c); }).length,
+    q7: invalid.length,
+    q8: invalid.filter(serious).length,
+    q9: invalid.filter(function(c){ return !serious(c); }).length
+  };
+}
+
+function fillFromLog(){
+  readMonthly();
+  if (!MF.hosp || !MF.month) { toast(t('اختار المستشفى والشهر')); return; }
+  var auto = autoMonthly();
+  var keys = Object.keys(auto);
+  var conflicts = keys.filter(function(k){
+    var cur = String(MF.values[k] || '').trim();
+    return cur !== '' && cur !== String(auto[k]);
+  });
+  var apply = function(){
+    MF.auto = MF.auto || {};
+    MF.autoSrc = 'log';
+    keys.forEach(function(k){
+      MF.values[k] = String(auto[k]);
+      MF.auto[k] = true;
+    });
+    paintMonthly();
+    toast(t('اتملأ من السجل') + ': ' + dg(keys.length) + ' ' + t('أرقام'));
+  };
+  if (conflicts.length) {
+    confirmBox(t('تعبئة من السجل'), t('فيه أرقام مكتوبة هتتغير') + ' (' + dg(conflicts.length) + ') — ' + t('متأكد؟'), apply);
+  } else apply();
+}
+
+/* ---------------- استيراد من الفورم (CSV من تاب Responses) ---------------- */
+var IMP = null;
+
+function hdrKey(s){
+  return normTxt(String(s == null ? '' : s)).toLowerCase()
+    .replace(/[\u200e\u200f]/g, '')
+    .replace(/[^\u0600-\u06ff0-9a-z ]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function detectDelim(line){
+  var c = (line.match(/,/g) || []).length, s = (line.match(/;/g) || []).length, t = (line.match(/\t/g) || []).length;
+  if (t > c && t >= s) return '\t';
+  if (s > c) return ';';
+  return ',';
+}
+
+function parseCSV(text, d){
+  var s = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  var rows = [], row = [], cell = '', q = false, i, ch;
+  for (i = 0; i < s.length; i++) {
+    ch = s.charAt(i);
+    if (q) {
+      if (ch === '"') {
+        if (s.charAt(i + 1) === '"') { cell += '"'; i++; } else { q = false; }
+      } else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === d) { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (ch !== '\r') cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return String(x).trim() !== ''; }); });
+}
+
+function matchHospital(v){
+  var n = normTxt(v);
+  if (!n) return '';
+  var hit = HOSPITALS.filter(function(h){ return normTxt(h) === n; })[0];
+  if (hit) return hit;
+  return HOSPITALS.filter(function(h){ var x = normTxt(h); return x.indexOf(n) !== -1 || n.indexOf(x) !== -1; })[0] || '';
+}
+
+function matchMonth(v){
+  var n = normTxt(v).toLowerCase();
+  if (!n) return '';
+  var hit = FORM_MONTHS.filter(function(m){ return normTxt(m).toLowerCase() === n; })[0];
+  if (hit) return hit;
+  var k = formMonthKey(String(v || '').trim());
+  if (k) hit = FORM_MONTHS.filter(function(m){ return formMonthKey(m) === k; })[0];
+  return hit || '';
+}
+
+function readFormCSV(text, fname){
+  var first = String(text == null ? '' : text).split(/\r?\n/)[0] || '';
+  var rows = parseCSV(text, detectDelim(first));
+  if (rows.length < 2) { toast(t('الملف فاضي أو مش CSV')); return; }
+  var head = rows[0], data = rows[rows.length - 1], idx = {}, i, j, k;
+  for (i = 0; i < head.length; i++) {
+    k = hdrKey(head[i]);
+    if (!k || k.indexOf('timestamp') === 0 || k === 'الطابع الزمني') continue;
+    for (j = 0; j < MQ.length; j++) {
+      if (idx[MQ[j].id] === undefined && hdrKey(MQ[j].label) === k) { idx[MQ[j].id] = i; break; }
+    }
+  }
+  if (!Object.keys(idx).length) { toast(t('مش قادر أقرا عناوين الملف')); return; }
+  var vals = {}, missing = [], unmatched = [];
+  MQ.forEach(function(q){
+    if (idx[q.id] === undefined) { if (q.type !== 'select') missing.push(q.id); return; }
+    var raw = String(data[idx[q.id]] == null ? '' : data[idx[q.id]]).trim();
+    if (q.type === 'num') { var d = undg(raw).replace(/[^0-9]/g, ''); vals[q.id] = d === '' ? '0' : d; }
+    else if (q.type === 'para') vals[q.id] = raw;
+    else if (q.id === 'hosp') { vals.hosp = matchHospital(raw); if (!vals.hosp) unmatched.push('hosp'); }
+    else if (q.id === 'month') { vals.month = matchMonth(raw); if (!vals.month) unmatched.push('month'); }
+  });
+  IMP = { fname: fname || '', when: String(data[0] == null ? '' : data[0]).trim(), vals: vals, missing: missing, unmatched: unmatched, found: MQ.filter(function(q){ return vals[q.id] !== undefined; }).length };
+  showImport();
+}
+
+function showImport(){
+  if (!IMP) return;
+  readMonthly();
+  var box = $('#imp-list'), html = '', nNew = 0, nChg = 0;
+  MQ.forEach(function(q){
+    var has = IMP.vals[q.id] !== undefined;
+    var nv = has ? String(IMP.vals[q.id]) : '';
+    if (has && q.type !== 'select') nNew++;
+    var cur = (q.type === 'select') ? String(MF[q.id] || '') : String(MF.values[q.id] || '');
+    var changed = has && cur !== '' && cur !== nv;
+    if (changed) nChg++;
+    var shown = has ? (q.type === 'num' ? dg(nv || '0') : nv) : '—';
+    html += '<div class="imp-row' + (has ? '' : ' miss') + '"><span class="k">' + esc(t(q.label)) + '</span>' +
+      '<span class="v' + (changed ? ' new' : '') + '">' + esc(shown) +
+      (changed ? ' <small>(' + esc(t('كان')) + ': ' + esc(q.type === 'num' ? dg(cur || '0') : cur) + ')</small>' : '') +
+      '</span></div>';
+  });
+  box.innerHTML = html;
+  var ttl = document.querySelector('#scrim-import h3');
+  if (ttl) ttl.textContent = t(IMP.src === 'paste' ? 'لزق الأرقام' : 'استيراد من الفورم');
+  var parts = [];
+  if (IMP.when) parts.push(t('آخر رد') + ': <span dir="ltr">' + esc(IMP.when) + '</span>');
+  if (IMP.found) parts.push(dg(IMP.found) + ' ' + esc(t('من')) + ' ' + dg(MQ.length) + ' ' + esc(t('قيمة')));
+  if (IMP.missing && IMP.missing.length) parts.push(dg(IMP.missing.length) + ' ' + esc(t('مش في الملف')));
+  if (IMP.unmatched && IMP.unmatched.length) parts.push(esc(t('فيه خانة اختيار مش مطابقة')));
+  if (nChg) parts.push(dg(nChg) + ' ' + esc(t('هتتغير')));
+  $('#imp-meta').innerHTML = parts.join(' · ');
+  openModal('scrim-import');
+}
+
+function applyImport(){
+  if (!IMP) return;
+  if (IMP.vals.hosp) MF.hosp = IMP.vals.hosp;
+  if (IMP.vals.month) MF.month = IMP.vals.month;
+  MF.auto = MF.auto || {};
+  MF.autoSrc = 'form';
+  var n = 0;
+  MQ.forEach(function(q){
+    if (q.type === 'select' || IMP.vals[q.id] === undefined) return;
+    MF.values[q.id] = IMP.vals[q.id];
+    MF.auto[q.id] = true;
+    n++;
+  });
+  var wasPaste = !!(IMP && IMP.src === 'paste');
+  IMP = null;
+  closeModal('scrim-import');
+  paintMonthly();
+  var total = n + (MF.hosp ? 1 : 0) + (MF.month ? 1 : 0);
+  var msg;
+  if (CFG.lang === 'en') msg = dg(total) + (wasPaste ? ' values filled in.' : ' values imported from the form.');
+  else msg = (wasPaste ? 'اتلزقت ' : 'اتستورد ') + dg(total) + (wasPaste ? ' رقم في التقرير' : ' رقم من الفورم');
+  toast(msg);
+}
+
+/* ---------------- لزق الأرقام (نسخ من الفورم) ---------------- */
+function parsePasted(text){
+  var lines = String(text == null ? '' : text).replace(/\r/g, '').split('\n');
+  var out = [];
+  lines.forEach(function(l){
+    var s = String(l).replace(/^\s*[\u0660-\u06690-9]+\s*[\.\)\-\u2013]\s*/, '').trim();
+    if (s !== '') out.push(s);
+  });
+  return out;
+}
+
+function openPaste(){
+  var box = $('#paste-box'), err = $('#paste-err');
+  if (box) { box.value = ''; box.placeholder = t('الصق هنا'); }
+  if (err) { err.textContent = ''; err.classList.remove('on'); }
+  openModal('scrim-paste');
+  setTimeout(function(){ var b = $('#paste-box'); if (b) b.focus(); }, 120);
+}
+
+function pasteApply(){
+  var box = $('#paste-box'), err = $('#paste-err');
+  var vals = parsePasted(box ? box.value : '');
+  var showErr = function(msg){ if (err) { err.textContent = msg; err.classList.add('on'); } };
+  if (!vals.length) { showErr(t('الخانة فاضية. الصق الأرقام الأول.')); return; }
+  if (vals.length !== MQ.length) {
+    showErr(t('لقيت') + ' ' + dg(vals.length) + ' ' + t('قيمة، والمفروض') + ' ' + dg(MQ.length) + '. ' + t('الصق كل الأرقام بنفس ترتيب الفورم.'));
+    return;
+  }
+  var out = {}, unmatched = [];
+  MQ.forEach(function(q, i){
+    var raw = vals[i];
+    if (q.type === 'num') { var d = undg(raw).replace(/[^0-9]/g, ''); out[q.id] = d === '' ? '0' : d; }
+    else if (q.type === 'para') out[q.id] = raw;
+    else if (q.id === 'hosp') { out.hosp = matchHospital(raw); if (!out.hosp) unmatched.push('hosp'); }
+    else if (q.id === 'month') { out.month = matchMonth(raw); if (!out.month) unmatched.push('month'); }
+  });
+  IMP = { fname: '', when: '', vals: out, missing: [], unmatched: unmatched, found: vals.length, src: 'paste' };
+  if (err) { err.textContent = ''; err.classList.remove('on'); }
+  closeModal('scrim-paste');
+  showImport();
+}
+
+function renderMonthly(){
+  if (!MF) MF = blankMonthly();
+  buildMonthly();
+  paintMonthly();
+  renderMonthlyList();
+}
+
+
+/* ====================== اللغة: عربي / English ====================== */
+var EN = {
+"تبليغ التفاعلات الدوائية":"PV organizer",
+"سجل التفاعلات الدوائية الضارة — ADR":"ADR log — pharmacovigilance",
+"سجل الحالات":"Case log",
+"كل حاجة تتسجل على جهازك، من غير إنترنت ومن غير سيرفر.":"Everything is saved on this phone. No internet, no server.",
+"البيانات محفوظة على الجهاز بس":"Data stays on this device",
+"إضافة حالة":"Add case",
+"سجّل تفاعل دوائي جديد":"Log a new adverse reaction",
+"الحالات":"Cases",
+"كل الحالات المسجلة":"All recorded cases",
+"الإحصائيات":"Statistics",
+"الأكثر تكرارًا والتوزيع":"Most frequent and distribution",
+"التقرير الشهري":"Monthly report",
+"أرقام نموذج Monthly statistics":"Numbers for the Monthly statistics form",
+"تصدير ونسخة احتياطية":"Export and backup",
+"CSV و JSON واستيراد نسخة":"CSV, JSON and import",
+"إجمالي الحالات":"Total cases",
+"لسه ما اتبلغتش":"Not reported yet",
+"الشهر ده":"This month",
+"من إعداد الصيدلي محمود الحلواني":"Prepared by Pharmacist Mahmoud Elhalawany",
+"الأحدث الأول":"Newest first",
+"كل السنين":"All years",
+"كل الشهور":"All months",
+"كل الأقسام":"All departments",
+"عدد الحالات:":"Cases:",
+"＋ حالة جديدة":"＋ New case",
+"الحقول المعلَّمة بـ * مطلوبة":"Fields marked * are required",
+"رقم الحالة":"Case number",
+"يتولد تلقائيًا عند الحفظ":"Generated automatically on save",
+"بيانات الحالة":"Case details",
+"اسم الحالة أو كودها *":"Case name or code *",
+"استخدم كود بدل الاسم لو مش عايز تكتب اسم المريض.":"Use a code instead of a name if you don't want to write the patient's name.",
+"اكتب اسم أو كود الحالة.":"Enter a case name or code.",
+"السن *":"Age *",
+"اكتب السن بالأرقام (أو «غير معروف»).":"Enter the age in numbers (or \"unknown\").",
+"النوع *":"Sex *",
+"ذكر":"Male",
+"أنثى":"Female",
+"اختر النوع.":"Choose the sex.",
+"حامل؟":"Pregnant?",
+"نعم":"Yes",
+"لا":"No",
+"غير منطبق":"Not applicable",
+"الدواء المشتبه فيه":"Suspected drug",
+"الاسم التجاري *":"Brand name *",
+"اكتب اسم الدواء.":"Enter the drug name.",
+"المادة الفعالة":"Active ingredient",
+"(اختياري)":"(optional)",
+"الشركة المصنعة *":"Manufacturer *",
+"اكتب الشركة المصنعة.":"Enter the manufacturer.",
+"تاريخ بدء الدواء":"Drug start date",
+"التفاعل":"Reaction",
+"وصف التفاعل *":"Reaction description *",
+"اكتب وصف التفاعل.":"Describe the reaction.",
+"تاريخ بداية التفاعل *":"Reaction start date *",
+"اكتب تاريخ البداية.":"Enter the start date.",
+"تاريخ انتهاء التفاعل":"Reaction end date",
+"التفاعل مستمر — مش محتاج تاريخ انتهاء.":"Reaction is ongoing, no end date needed.",
+"مستمر":"Ongoing",
+"التفاعل لسه مستمر لحد دلوقتي":"The reaction is still ongoing",
+"الشدة *":"Severity *",
+"خفيف":"Mild",
+"متوسط":"Moderate",
+"شديد":"Severe",
+"مميت":"Fatal",
+"اختر الشدة.":"Choose the severity.",
+"التبليغ":"Reporting",
+"القسم *":"Department *",
+"اختر القسم":"Choose department",
+"باطنة":"Internal medicine",
+"جراحة":"Surgery",
+"أطفال":"Pediatrics",
+"عناية مركزة":"ICU",
+"نساء وتوليد":"OB/GYN",
+"عظام":"Orthopedics",
+"صيدلية":"Pharmacy",
+"أخرى":"Other",
+"اختر القسم.":"Choose a department.",
+"المستشفى":"Hospital",
+"بيتعبى تلقائيًا من المستشفى الافتراضي في الإعدادات، وتقدر تغيّره لأي حالة.":"Filled from the default hospital in settings; you can change it for any case.",
+"مين بلغني؟ *":"Reported by *",
+"طبيب":"Doctor",
+"تمريض":"Nursing",
+"مريض أو أهله":"Patient or family",
+"صيدلي":"Pharmacist",
+"اختر مين بلّغك.":"Choose who reported it.",
+"اسم المُبلِّغ":"Reporter name",
+"تاريخ التبليغ *":"Report date *",
+"اكتب تاريخ التبليغ.":"Enter the report date.",
+"تاريخ إرسالي للتقارير":"Date I submitted the report",
+"«أنا بلغت امتى»":"\"When did I report it\"",
+"تم الإبلاغ؟":"Reported?",
+"اقفلها لو لسه محتاج تبلّغ":"Turn it off if you still need to report",
+"ملاحظات":"Notes",
+"حفظ الحالة":"Save case",
+"الحالة":"Case",
+"نص التقرير":"Report text",
+"تعديل":"Edit",
+"تصدير":"Export",
+"⬇️ تنزيل CSV (يفتح في إكسل)":"⬇️ Download CSV (opens in Excel)",
+"⬇️ تنزيل نسخة احتياطية JSON":"⬇️ Download JSON backup",
+"خُد نسخة احتياطية كل فترة — لو مسحت التطبيق أو غيّرت الموبايل، النسخة دي هي اللي ترجّع بياناتك.":"Take a backup now and then. If you delete the app or change phones, this file brings your data back.",
+"استيراد نسخة احتياطية":"Import a backup",
+"📂 اختيار ملف النسخة (JSON)":"📂 Choose the backup file (JSON)",
+"الاستيراد بيضيف الحالات اللي مش موجودة، ومش بيمسح اللي عندك.":"Import only adds cases you don't have; it never deletes yours.",
+"إعدادات":"Settings",
+"المستشفى الافتراضي":"Default hospital",
+"بيتعبى في كل حالة جديدة — وتقدر تغيّره لكل حالة لوحدها.":"Filled in every new case; you can change it per case.",
+"أرقام عربية (٠١٢٣)":"Arabic numerals (٠١٢٣)",
+"اقفلها لو عايز الأرقام 0123":"Turn it off to use 0123",
+"عن التطبيق":"About",
+"كل البيانات محفوظة على الجهاز نفسه (ذاكرة المتصفح). مفيش إنترنت، مفيش سيرفر، ومفيش أي بيانات بتتبعت لأي مكان.":"All data is stored on this device only. No internet, no server, nothing is sent anywhere.",
+"نفس أسئلة النموذج بالترتيب":"Same questions as the form, same order",
+"ده نفس نموذج «Monthly statistics» بنفس الأسئلة والترتيب. الأرقام بتتحفظ على الجهاز، وتنقلها في النموذج بزرار «نسخ بيانات النموذج». الخانة الفاضية بتتحسب صفر.":"This mirrors the \"Monthly statistics\" form question by question. Numbers are saved on the device; use \"Copy form values\" to move them into the form. Empty fields count as zero.",
+"حفظ التقرير":"Save report",
+"نسخ بيانات النموذج":"Copy form values",
+"تقرير جديد":"New report",
+"التقارير المحفوظة":"Saved reports",
+"جاهز للنسخ في تقرير الوردية.":"Ready to paste into the shift report.",
+"نسخ النص":"Copy text",
+"قفل":"Close",
+"متأكد؟":"Are you sure?",
+"أيوه":"Yes",
+"إلغاء":"Cancel",
+"دوّر بالدواء أو اسم/كود الحالة":"Search by drug or case name/code",
+"مثال: حالة ١٢ أو كود المريض":"e.g. case 12 or patient code",
+"مثال: ٤٥":"e.g. 45",
+"مثال: Augmentin 1g":"e.g. Augmentin 1g",
+"مثال: Amoxicillin / Clavulanic acid":"e.g. Amoxicillin / Clavulanic acid",
+"مثال: GlaxoSmithKline":"e.g. GlaxoSmithKline",
+"اكتب التفاعل اللي حصل...":"Describe what happened...",
+"اسم المستشفى":"Hospital name",
+"اسم الطبيب أو الممرض":"Doctor or nurse name",
+"أي تفاصيل إضافية...":"Any extra details...",
+"اسم المستشفى اللي بتشتغل فيه":"The hospital you work in",
+/* ---- نصوص ديناميكية ---- */
+"تم الإبلاغ":"Reported",
+"لسه ما اتبلغش":"Not reported",
+"مفيش حالات مطابقة للفلتر.":"No cases match the filter.",
+"مفيش حالات لسه.":"No cases yet.",
+"ابدأ بإضافة حالة.":"Add a case to start.",
+"عدد الحالات":"Total cases",
+"الأكثر تكرارًا — الدواء":"Most frequent — drug",
+"الأكثر تكرارًا — التفاعل":"Most frequent — reaction",
+"توزيع الشدة":"Severity distribution",
+"توزيع الأقسام":"Department distribution",
+"حسب السنة":"By year",
+"حسب الشهر":"By month",
+"عدد الحالات حسب السنة":"Cases by year",
+"عدد الحالات حسب الشهر":"Cases by month",
+"شديد أو مميت":"Severe or fatal",
+"أقسام مختلفة":"Departments",
+"مفيش بيانات.":"No data.",
+"مفيش بيانات لسه.":"No data yet.",
+"ضيف حالات وبعدين شوف الإحصائيات.":"Add cases, then check the statistics.",
+"مفيش تفاعلات مسجلة.":"No reactions recorded.",
+"اضغط على أي شهر أو سنة تشوف حالاتها في القائمة.":"Tap a month or year to see its cases in the list.",
+"ظاهر آخر ١٢ شهر — الباقي في القائمة بالفلتر.":"Showing the last 12 months; the rest are in the list filter.",
+"اتحفظت الحالة":"Case saved",
+"اتعدّلت الحالة":"Case updated",
+"صور الحالة":"Case images",
+"مفيش حالات للتصدير":"No cases to export",
+"اتحفظ في مجلد التنزيلات":"Saved to Downloads",
+"جاري تنزيل":"Downloading",
+"الملف مش نسخة صحيحة":"That file is not a valid backup",
+"مفيش حالات في الملف":"No cases in that file",
+"اتنسخ — جاهز للصق":"Copied, ready to paste",
+"علّم النص وانسخه يدوي":"Select the text and copy it manually",
+"اتحفظ المستشفى الافتراضي":"Default hospital saved",
+"أرقام عربية":"Arabic numerals",
+"أرقام إنجليزية":"Western numerals",
+"اتحفظ تقرير":"Report saved",
+"اختار المستشفى والشهر":"Choose the hospital and the month",
+"مفيش تقارير محفوظة لسه.":"No saved reports yet.",
+"فتحت تقرير":"Opened report",
+"اتحذفت":"Deleted",
+"رجّعتلك المسودة اللي كانت مكتوبة":"Restored your saved draft",
+"حذف الحالة":"Delete case",
+"هتحذف الحالة نهائيًا. مش هينفع ترجعها.":"This case will be deleted for good. It cannot be undone.",
+"تقرير تفاعل دوائي مشتبه فيه (ADR)":"Suspected adverse drug reaction report (ADR)",
+"فيه خانات محتاجة تكملة":"Some fields still need filling",
+"آخر استيراد:":"Last import:",
+"حالة جديدة،":"new cases,",
+"متخطية.":"skipped.",
+"التنزيل مش شغال هنا — استخدم «نسخ» بدل التنزيل":"Download is not available here; use Copy instead",
+"جاري تنزيل الملف":"Downloading file",
+"شهور":"months",
+"تقرير سليم":"valid reports",
+"محفوظ":"Saved",
+"الأحدث":"Newest",
+/* ---- حقول الحالة (SCHEMA) ---- */
+"اسم الحالة أو كودها":"Case name or code",
+"السن":"Age",
+"النوع":"Sex",
+"حامل":"Pregnant",
+"الدواء المشتبه فيه":"Suspected drug",
+"المادة الفعالة ":"Active ingredient",
+"الشركة المصنعة":"Manufacturer",
+"تاريخ بدء الدواء":"Drug start date",
+"التفاعل ":"Reaction",
+"تاريخ بداية التفاعل":"Reaction start date",
+"تاريخ انتهاء التفاعل":"Reaction end date",
+"الشدة":"Severity",
+"القسم":"Department",
+"مين بلغني":"Reported by",
+"اسم المُبلِّغ":"Reporter name",
+"تاريخ التبليغ":"Report date",
+"تاريخ إرسالي للتقارير":"Date I submitted the report",
+"تم الإبلاغ؟ ":"Reported?",
+"ملاحظات ":"Notes",
+"حامل ":"Pregnant",
+"اسم الحالة أو كودها ":"Case name or code",
+"رقم الحالة ":"Case number",
+"تعديل حالة":"Edit case",
+"مسودة محفوظة":"Saved draft",
+"اختر":"Choose",
+"طفح":"Rash",
+"أنيميا":"Anemia",
+"ارتفاع إنزيمات الكبد":"Raised liver enzymes",
+"فرط حساسية":"Hypersensitivity",
+"تفاعل في مكان الحقن":"Injection site reaction",
+"هبوط ضغط":"Hypotension",
+"اضطراب معوي":"GI disturbance",
+"املأ من السجل":"Fill from log",
+"من السجل":"From log",
+"صلاحية التقرير":"Report validity",
+"صالح":"Valid",
+"غير صالح":"Invalid",
+"اتملأ من السجل":"Filled from the log",
+"أرقام":"numbers",
+"استيراد من الفورم":"Import from form",
+"من الفورم":"From the form",
+"لزق الأرقام":"Paste values",
+"الصق هنا":"Paste here",
+"اتلزقوا الأرقام":"Pasted the numbers",
+"الصق اللي نسخته من الفورم، سطر ورا سطر.":"Paste what you copied from the form, one value per line.",
+"الصق الأرقام سطر ورا سطر بنفس ترتيب الفورم.":"Paste the values one per line in the form order.",
+"الخانة فاضية. الصق الأرقام الأول.":"The box is empty. Paste the values first.",
+"لقيت":"Found",
+"قيمة، والمفروض":"values, expected",
+"الصق كل الأرقام بنفس ترتيب الفورم.":"Paste all of them in the form order.",
+"من":"of",
+"قيمة":"values",
+"اكتب السن بالأرقام زي ٤٥، أو «غير معروف».":"Numbers only, e.g. 45. Type \"unknown\" if you don't know.",
+"ذكر ولا أنثى — ده اللي بيحدد لو هنسأل عن الحمل.":"Male or female. This decides whether the pregnancy question shows.",
+"بتظهر للأنثى بس. سيبه «غير منطبق» لو مش عارف.":"Only shows for a female case. Leave it as \"not applicable\" if unsure.",
+"اسم الدواء زي ما هو مكتوب على العلبة.":"The drug name exactly as printed on the box.",
+"الاسم العلمي اللي جنب الاسم التجاري على العلبة (اختياري).":"The scientific name next to the brand on the box (optional).",
+"شركة الدواء اللي على العلبة (MAH).":"The company on the box, the marketing authorization holder (MAH).",
+"أول يوم بدأ فيه الدواء، ولو مش فاكره سيبه فاضي.":"The day the drug was started. Leave it empty if you don't remember.",
+"ايه اللي حصل بالظبط؟ ابدأ من زر جاهز وكمّل عليه.":"What exactly happened? Start from a quick button and add detail.",
+"أول يوم ظهر فيه التفاعل (مش يوم التبليغ).":"The first day the reaction appeared (not the reporting date).",
+"آخر يوم، وسيبه فاضي لو لسه مستمر.":"The last day. Leave it empty if it is still going.",
+"خفيف مش خطير، ومميت يعني الوفاة بسبب التفاعل.":"Mild is not serious; fatal means the death was caused by the reaction.",
+"القسم اللي كان فيه المريض وقت التفاعل.":"The department the patient was in when the reaction happened.",
+"مين اللي قالك على الحالة؟ ده حد غيرك.":"Who told you about the case? Someone other than you.",
+"اسم اللي بلّغك، زي د. سامي (اختياري).":"Name of the person who told you, e.g. Dr Sami (optional).",
+"يوم ما عرفت بالحالة، مش يوم ما كتبتها هنا.":"The day you learned about the case, not the day you typed it here.",
+"يوم ما بعت التقرير للمستشفى أو الشركة.":"The day you sent the report to the hospital or the company.",
+"تعليقك إنت، مش تعليق اللي بلّغك (اختياري).":"Your own comment, not the reporter's (optional).",
+"ايه اللي حصل بالظبط — وصف التفاعل اللي لاحظته.":"What exactly happened - describe the reaction you saw.",
+"شركة الدواء (MAH).":"The marketing authorization holder (MAH) of the drug.",
+"تعليقك إنت على الحالة، مش تعليق اللي بلّغك — وأي تفاصيل زيادة (اختياري).":"Your own comment on the case, not the reporter's comment - plus any extra details (optional).",
+"المستشفى - المنطقة":"Hospital - area",
+"نزّل ردود النموذج من تاب Responses كـ CSV واختار الملف. التطبيق يقرأ آخر رد ويوريك اللي هيتغير قبل ما يحفظ حاجة.":"Download the form's responses from the Responses tab as CSV and pick the file. The app reads the latest response and shows what will change before anything is saved.",
+"تطبيق":"Apply",
+"الملف فاضي أو مش CSV":"That file is empty or not a CSV",
+"مش قادر أقرا عناوين الملف":"Could not read the column names in that file",
+"اتستورد من الفورم":"Imported from the form",
+"آخر رد":"Latest response",
+"خانة":"fields from the file",
+"مش في الملف":"not in the file",
+"فيه خانة اختيار مش مطابقة":"a dropdown value did not match",
+"هتتغير":"will change",
+"كان":"was",
+"عدد المتدربين من فئة الأطباء البشري":"Number of trainees - Physicians",
+"عدد المتدربين  فئة الصيادلة":"Number of trainees - Pharmacists",
+"عدد المتدربين من فئة التمريض":"Number of trainees - Nursing",
+"عدد المتدربين من باقي الفئات من الفريق الطبي":"Number of trainees - other medical team categories",
+"عدد المتدربين من باقي الفئات من غير الفريق الطبي":"Number of trainees - other non-medical team categories",
+"عدد الفلايز و النيوزليترز و المنشورات التوعوية التي تم عملها":"Number of flyers, newsletters and awareness publications made",
+"تعبئة من السجل":"Fill from the log",
+"فيه أرقام مكتوبة هتتغير":"Some typed numbers will change",
+"بيملا الأرقام اللي السجل يعرفها بس، والباقي بتكتبه بنفسك.":"Fills only the numbers the case log can support; the rest you type yourself.",
+"لازم رقم":"Must be a number",
+"مطلوب":"Required",
+"اكتب الأنماط والأسباب...":"Write the patterns and causes...",
+"ده اللي بيقسّم التقارير لسليمة وغير سليمة في التقرير الشهري.":"This is what splits reports into valid and invalid in the monthly report."
+};Object.keys(EN_EXTRA).forEach(function(k){ if (!EN[k]) EN[k] = EN_EXTRA[k]; });
+
+
+function t(s){
+  if (CFG.lang === 'en') { return EN[s] || s; }
+  return s;
+}
+
+function walkTextNodes(root, fn){
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var n, arr = [];
+  while ((n = w.nextNode())) arr.push(n);
+  arr.forEach(fn);
+}
+
+function applyLang(){
+  var en = (CFG.lang === 'en');
+  document.documentElement.lang = en ? 'en' : 'ar';
+  document.documentElement.dir = en ? 'ltr' : 'rtl';
+
+  walkTextNodes(document.body, function(node){
+    if (node.__ar === undefined) node.__ar = node.nodeValue;
+    var raw = node.__ar, trimmed = String(raw).trim();
+    if (!trimmed) return;
+    if (en) {
+      var tr = EN[trimmed];
+      if (tr !== undefined) node.nodeValue = String(raw).replace(trimmed, tr);
+    } else {
+      node.nodeValue = node.__ar;
+    }
+  });
+
+  $$('[placeholder]').forEach(function(el){
+    if (el.__arph === undefined) el.__arph = el.getAttribute('placeholder') || '';
+    var p = el.__arph.trim();
+    el.setAttribute('placeholder', en ? (EN[p] || el.__arph) : el.__arph);
+  });
+
+  // التوست بيفضل ظاهر لحد ما وقته يخلص — مسحه هنا كان بيخفيه بعد الحفظ فورًا
+  $$('.langbtn').forEach(function(b){
+    b.textContent = en ? 'ع' : 'EN';
+    b.setAttribute('aria-label', en ? 'التبديل للعربي' : 'Switch to English');
+  });
+  document.title = 'PV organizer';
+}
+
+function injectLangBtn(){
+  $$('.appbar').forEach(function(bar){
+    if (bar.querySelector('.langbtn')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'iconbtn langbtn';
+    b.textContent = (CFG.lang === 'en') ? 'ع' : 'EN';
+    b.addEventListener('click', function(){
+      CFG.lang = (CFG.lang === 'en') ? 'ar' : 'en';
+      saveCFG();
+      applyLang();
+      render();
+    });
+    bar.appendChild(b);
+  });
+}
+
+/* ============================== التشغيل ============================ */
+function wireGlobal(){
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('#m-fill');
+    if (fb) { e.preventDefault(); fillFromLog(); return; }
+    var g = e.target.closest('[data-go]');
+    if (g) { e.preventDefault(); go('#/' + g.getAttribute('data-go')); return; }
+    var c = e.target.closest('[data-close]');
+    if (c) { closeModal(c.getAttribute('data-close')); return; }
+  });
+
+  window.addEventListener('hashchange', render);
+  // المسودة تتكتب فورًا لما التطبيق يتصغّر أو الصفحة تتخفي
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden') flushDraft();
+  });
+  window.addEventListener('pagehide', flushDraft);
+  window.addEventListener('blur', flushDraft);
+
+  // فلاتر
+  $('#q').addEventListener('input', function(e){ FILTER.q = e.target.value; renderList(); });
+  $('#flt-month').addEventListener('change', function(e){ FILTER.month = e.target.value; renderList(); });
+  $('#flt-year').addEventListener('change', function(e){ FILTER.year = e.target.value; FILTER.month = ''; renderList(); });
+  $('#flt-dept').addEventListener('change', function(e){ FILTER.dept = e.target.value; renderList(); });
+
+  // تفاصيل
+  $('#btn-edit').addEventListener('click', function(){ if (CUR) go('#/form/' + CUR.id); });
+  $('#btn-report').addEventListener('click', function(){
+    if (!CUR) return;
+    $('#report-text').value = reportText(CUR);
+    openModal('scrim-report');
+  });
+  $('#btn-copy').addEventListener('click', function(){ copyText($('#report-text').value); });
+  $('#btn-del').addEventListener('click', function(){
+    if (!CUR) return;
+    confirmBox(t('حذف الحالة'), CUR.id + ' — ' + t('هتحذف الحالة نهائيًا. مش هينفع ترجعها.'), function(){
+      DB.cases = DB.cases.filter(function(x){ return x.id !== CUR.id; });
+      saveDB(); CUR = null;
+      toast('اتحذفت');
+      go('#/list');
+    });
+  });
+
+  // تصدير
+  $('#btn-csv').addEventListener('click', function(){
+    if (!DB.cases.length) { toast('مفيش حالات للتصدير'); return; }
+    saveFile('PV-organizer-cases-' + todayISO() + '.csv', buildCSV(), 'text/csv');
+  });
+  $('#btn-json').addEventListener('click', function(){
+    buildJSONFull().then(function(txt){ saveFile('PV-organizer-backup-' + todayISO() + '.json', txt, 'application/json'); });
+  });
+  $('#btn-import').addEventListener('click', function(){ $('#file-import').click(); });
+  $('#file-import').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){ doImport(String(r.result || '')); e.target.value = ''; };
+    r.onerror = function(){ toast('مش عارف أقرا الملف'); };
+    r.readAsText(f, 'utf-8');
+  });
+
+  // التقرير الشهري
+  var mfBox = $('#m-fields'), mhBox = $('#m-head');
+  var onMonthly = function(e){
+    var el = e.target.closest('[data-mf]');
+    if (!el) return;
+    readMonthly();
+    if (el.tagName === 'INPUT' && el.getAttribute('data-mf') && MF && MF.auto) {
+      delete MF.auto[el.getAttribute('data-mf')];
+      var tg = document.querySelector('[data-tag="' + el.getAttribute('data-mf') + '"]');
+      if (tg) tg.hidden = true;
+    }
+    if (el.tagName === 'INPUT') {
+      var clean = undg(el.value).replace(/[^0-9]/g, '');
+      if (clean !== el.value) { el.value = clean; readMonthly(); }
+    }
+  };
+  mfBox.addEventListener('input', onMonthly);
+  mfBox.addEventListener('change', onMonthly);
+  mhBox.addEventListener('input', onMonthly);
+  mhBox.addEventListener('change', onMonthly);
+  $('#m-save').addEventListener('click', saveMonthly);
+  $('#m-copy').addEventListener('click', function(){ copyText(monthlyText()); });
+  $('#m-new').addEventListener('click', function(){ MF = blankMonthly(); renderMonthly(); toast(t('تقرير جديد')); });
+  var imBtn = $('#m-import');
+  if (imBtn) imBtn.addEventListener('click', function(){ $('#m-file').click(); });
+  var imFile = $('#m-file');
+  if (imFile) imFile.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){ readFormCSV(String(rd.result || ''), f.name); };
+    rd.readAsText(f, 'UTF-8');
+    e.target.value = '';
+  });
+  var imApply = $('#imp-apply');
+  if (imApply) imApply.addEventListener('click', applyImport);
+  var pasteBtn = $('#m-paste');
+  if (pasteBtn) pasteBtn.addEventListener('click', openPaste);
+  var pasteGo = $('#paste-go');
+  if (pasteGo) pasteGo.addEventListener('click', pasteApply);
+
+  // إعدادات
+  [['set-focal-name','focalName'],['set-focal-phone','focalPhone'],['set-focal-email','focalEmail']].forEach(function(pair){
+    var el = $('#' + pair[0]);
+    if (!el) return;
+    var tm = null;
+    el.addEventListener('input', function(){
+      CFG[pair[1]] = el.value;
+      clearTimeout(tm);
+      tm = setTimeout(function(){ saveCFG(); }, 600);
+    });
+  });
+  var tHosp;
+  $('#set-hospital').addEventListener('input', function(e){
+    CFG.hospital = e.target.value;
+    clearTimeout(tHosp);
+    tHosp = setTimeout(function(){ saveCFG(); toast('اتحفظ المستشفى الافتراضي'); }, 700);
+  });
+  $('#sw-digits').addEventListener('click', function(){
+    CFG.arabicDigits = !CFG.arabicDigits;
+    saveCFG();
+    render();
+    toast(CFG.arabicDigits ? 'أرقام عربية' : 'أرقام إنجليزية');
+  });
+
+  // اقفل المودال بالضغط برّه
+  $$('.scrim').forEach(function(s){
+    s.addEventListener('click', function(e){ if (e.target === s) s.classList.remove('on'); });
+  });
+}
+
+function init(){
+  load();
+  injectLangBtn();
+  applyLang();
+  wireForm();
+  $('#pcase-check').addEventListener('click', function(){ pcaseRender(parsePasteCase($('#pcase-box').value)); });
+  var dl = $('#att-view-dl');
+  if (dl) dl.addEventListener('click', function(){
+    var url = dl.getAttribute('data-url'); if (!url) return;
+    var a = document.createElement('a'); a.href = url; a.download = dl.getAttribute('data-name') || 'file';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 3000);
+  });
+  $('#pcase-go').addEventListener('click', applyPasteCase);
+  wireGlobal();
+  if (!location.hash) location.hash = '#/home';
+  render();
+  applyLang();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
